@@ -373,6 +373,39 @@
       background: #fff;
     }
 
+    table.data-table input.i-empty {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+
+    table.data-table input.i-empty:focus {
+      background: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Collapsible V-Sweep Panel */
+    .v-sweep-panel {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .v-sweep-panel.open {
+      display: block;
+    }
+
+    .v-sweep-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .row-idx {
       color: var(--text-muted);
       font-size: 0.74rem;
@@ -416,6 +449,150 @@
       background: #fff;
       cursor: crosshair;
       touch-action: none;
+    }
+
+    .plot-container.mode-pan {
+      cursor: grab;
+    }
+
+    .plot-container.mode-pan.dragging {
+      cursor: grabbing;
+    }
+
+    .plot-container.mode-boxzoom {
+      cursor: zoom-in;
+    }
+
+    /* Plot Toolbar */
+    .plot-toolbar {
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-zoom-reset.is-zoomed {
+      background: var(--warning-soft);
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+
+    /* Pinned points chips */
+    .pin-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .pin-chip button {
+      border: none;
+      background: transparent;
+      color: #047857;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .pin-chip button:hover {
+      color: var(--danger);
+    }
+
+    /* PV Theoretical Box Comparison Strip */
+    .pv-box-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .pv-box-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 5px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pv-area-strip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pv-area-strip strong {
+      color: var(--text);
+      font-family: var(--font-mono);
     }
 
     @media (max-width: 640px) {
@@ -669,12 +846,19 @@
     </div>
     <div class="header-actions">
       <div class="sample-select-wrap">
-        <span>Load Sample:</span>
-        <select id="sampleSelect" style="width: auto; min-width: 195px;">
-          <option value="pv_single">Solar Cell (Illuminated PV)</option>
-          <option value="pv_dual">PV Dark + Illuminated (2 Series)</option>
-          <option value="diode">Diode (Dark Exponential)</option>
-          <option value="resistor">Resistor (Ohmic Linear)</option>
+        <span>Preset / Lab:</span>
+        <select id="sampleSelect" style="width: auto; min-width: 240px;">
+          <optgroup label="Lab Worksheets (Pre-filled V, Enter I)">
+            <option value="lab_part_a" selected>Part A: Nichrome Wire (−1.00 to +1.00 V, mA)</option>
+            <option value="lab_part_b">Part B: Silicon Diode (−5.00 to +0.85 V, mA)</option>
+            <option value="lab_part_c">Part C: Solar Cell Dark &amp; Light (−2.0 to +1.8 V, µA)</option>
+          </optgroup>
+          <optgroup label="Demo Datasets (Filled V &amp; I)">
+            <option value="pv_single">Demo: Solar Cell (Illuminated PV)</option>
+            <option value="pv_dual">Demo: PV Dark + Illuminated</option>
+            <option value="diode">Demo: Diode (Dark Exponential)</option>
+            <option value="resistor">Demo: Resistor (1 kΩ Linear)</option>
+          </optgroup>
         </select>
       </div>
       <button class="btn btn-primary" id="exportPngBtn">Export PNG (3×)</button>
@@ -739,10 +923,40 @@
 
           <!-- Table Actions -->
           <div class="table-toolbar">
-            <button class="btn btn-sm btn-primary" id="openPasteBtn">Paste from Excel / CSV</button>
-            <button class="btn btn-sm" id="addRowBtn">+ Add Row</button>
-            <button class="btn btn-sm" id="sortRowsBtn">Sort by V</button>
-            <button class="btn btn-sm" id="clearRowsBtn">Clear</button>
+            <button class="btn btn-sm btn-primary" id="openPasteBtn">Paste Excel / CSV</button>
+            <button class="btn btn-sm" id="toggleVSweepBtn">Fill V Sweep</button>
+            <button class="btn btn-sm" id="addRowBtn">+ Row</button>
+            <button class="btn btn-sm" id="sortRowsBtn">Sort V</button>
+            <button class="btn btn-sm" id="clearIOnlyBtn" title="Clear Current (I) values while keeping pre-filled V">Clear I</button>
+            <button class="btn btn-sm" id="clearRowsBtn" title="Clear both V and I columns">Clear All</button>
+          </div>
+
+          <!-- Inline Pre-fill V Sweep Generator -->
+          <div class="v-sweep-panel" id="vSweepPanel">
+            <div class="grid-3">
+              <div>
+                <label for="vSweepStart">Start V</label>
+                <input type="number" step="any" id="vSweepStart" value="-2.2" />
+              </div>
+              <div>
+                <label for="vSweepEnd">End V</label>
+                <input type="number" step="any" id="vSweepEnd" value="4.4" />
+              </div>
+              <div>
+                <label for="vSweepStep">Step (ΔV)</label>
+                <input type="number" step="any" id="vSweepStep" value="0.2" />
+              </div>
+            </div>
+            <div class="v-sweep-actions">
+              <label class="check-label">
+                <input type="checkbox" id="vSweepSyncS2" checked />
+                <span>Also fill Series 2</span>
+              </label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary" id="applyVSweepBtn">Apply V (Blank I)</button>
+                <button class="btn btn-sm" id="copyLabLinkBtn" title="Copy a URL pre-loaded with these V values for your students">Copy Class Link</button>
+              </div>
+            </div>
           </div>
 
           <!-- Data Table -->
@@ -759,7 +973,7 @@
               <tbody id="dataTableBody"></tbody>
             </table>
           </div>
-          <p class="helper-note">Supports negative V and negative I values seamlessly. Press Enter or Tab to move quickly.</p>
+          <p class="helper-note">V values come pre-filled and remain editable. Press <strong>Enter</strong> to move straight down the Current (I) column (<strong>Shift+Enter</strong> moves up).</p>
         </div>
       </div>
 
@@ -819,9 +1033,20 @@
 
       <!-- Plot & Tracker Card -->
       <div class="card">
-        <div class="card-header">
-          <span class="card-title">Interactive I-V Graph</span>
-          <span style="font-size: 0.76rem; color: var(--text-muted);">Hover or drag on the graph to trace the fitted curve</span>
+        <div class="plot-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="card-title">Interactive I-V Graph</span>
+            <div class="segmented" role="group" aria-label="Plot interaction mode">
+              <button class="seg-btn active" data-mode="track" id="modeTrackBtn" title="Hover or drag to trace along fitted curve">Track</button>
+              <button class="seg-btn" data-mode="boxzoom" id="modeBoxZoomBtn" title="Click and drag a rectangle to zoom in">Box Zoom</button>
+              <button class="seg-btn" data-mode="pan" id="modePanBtn" title="Click and drag to pan the plot">Pan</button>
+            </div>
+          </div>
+          <div class="zoom-controls">
+            <button class="btn btn-sm" id="zoomInBtn" title="Zoom In (+)">+</button>
+            <button class="btn btn-sm" id="zoomOutBtn" title="Zoom Out (−)">−</button>
+            <button class="btn btn-sm btn-zoom-reset" id="zoomResetBtn" title="Reset Zoom (or double-click plot)">Reset Zoom</button>
+          </div>
         </div>
 
         <div class="plot-container" id="plotContainer">
@@ -871,9 +1096,51 @@
               <button class="btn btn-sm" id="clearPinsBtn">Clear Pins</button>
             </div>
             <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
-              <label class="check-label"><input type="checkbox" id="optPinBox" checked /> Power Area Box</label>
+              <label class="check-label"><input type="checkbox" id="optPinBox" checked /> Show Pinned Power Box</label>
               <label class="check-label"><input type="checkbox" id="optExportPins" checked /> Include Pins in PNG</label>
             </div>
+          </div>
+          <div class="pin-list" id="pinList"></div>
+        </div>
+      </div>
+
+      <!-- PV Theoretical Box (Voc x Isc) Card -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">PV Theoretical Box (V<sub>oc</sub> × I<sub>sc</sub>)</span>
+          <label class="check-label">
+            <input type="checkbox" id="optShowPvBox" />
+            <span>Show V<sub>oc</sub> × I<sub>sc</sub> Box</span>
+          </label>
+        </div>
+        <div class="card-body">
+          <p class="helper-note" style="margin-top:0;">
+            Enter your measured V<sub>oc</sub> and I<sub>sc</sub> to draw the outer theoretical power rectangle and visually compare its area against your pinned P<sub>max</sub> box (Fill Factor geometry).
+          </p>
+          <div class="pv-box-grid">
+            <div>
+              <label for="vocInput" id="vocLabel">V<sub>oc</sub> (V)</label>
+              <input type="number" step="any" id="vocInput" value="3.46" placeholder="e.g., 3.46" />
+            </div>
+            <div>
+              <label for="iscInput" id="iscLabel">I<sub>sc</sub> (mA)</label>
+              <div class="input-with-btn">
+                <input type="number" step="any" id="iscInput" value="-0.65" placeholder="e.g., -0.65" />
+                <button class="btn btn-sm" id="flipIscSignBtn" title="Flip sign of Isc (4th-quadrant PV curves use negative Isc)">±</button>
+              </div>
+              <p class="helper-note">Tip: 4th-quadrant biased PV curves use negative I<sub>sc</sub>.</p>
+            </div>
+          </div>
+
+          <div class="pv-area-strip" id="pvAreaStrip">
+            <div style="display:flex; flex-wrap:wrap; gap:14px;">
+              <span>Box Area |V<sub>oc</sub> × I<sub>sc</sub>|: <strong id="pvBoxAreaVal">—</strong></span>
+              <span id="pvAreaCompareSpan" style="display:none;">Pinned vs. Box: <strong id="pvAreaCompareVal">—</strong></span>
+            </div>
+            <label class="check-label">
+              <input type="checkbox" id="optLabelBoxAreas" checked />
+              <span>Label box areas on graph</span>
+            </label>
           </div>
         </div>
       </div>
@@ -902,9 +1169,9 @@
       </div>
       <div class="modal-body">
         <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
-          Paste two columns (<strong>Voltage</strong> and <strong>Current</strong>). Supports tabs, commas, semicolons, spaces, negative numbers, and automatically skips header rows.
+          Paste <strong>two columns (V and I)</strong> to replace both, or paste a <strong>single column of Current (I)</strong> to fill directly alongside your pre-filled V values. Automatically skips header rows.
         </p>
-        <textarea id="pasteTextarea" rows="10" placeholder="V&#9;I&#10;-2.0&#9;-0.65&#10;0.0&#9;-0.64&#10;3.0&#9;-0.42&#10;3.46&#9;0.00"></textarea>
+        <textarea id="pasteTextarea" rows="10" placeholder="Two columns (V, I):&#10;-2.0&#9;-0.65&#10;0.0&#9;-0.64&#10;&#10;Or single column (I only):&#10;-0.65&#10;-0.64&#10;-0.63"></textarea>
       </div>
       <div class="modal-footer">
         <button class="btn" id="cancelPasteBtn">Cancel</button>
@@ -920,7 +1187,100 @@
     /*************************************************************************
      * 1. APPLICATION STATE & SAMPLE DATASETS
      *************************************************************************/
+    function generateVSweep(start, end, step) {
+      if (!isFinite(start) || !isFinite(end) || !isFinite(step) || step <= 0) return [];
+      const dir = end >= start ? 1 : -1;
+      const signedStep = dir * Math.abs(step);
+      const count = Math.floor(Math.abs(end - start) / Math.abs(step) + 1e-9) + 1;
+      const maxRows = Math.min(count, 400);
+      const rows = [];
+      for (let k = 0; k < maxRows; k++) {
+        let v = start + k * signedStep;
+        if (Math.abs(v) < 1e-12) v = 0;
+        else v = Number(v.toPrecision(7));
+        rows.push({ v, i: NaN });
+      }
+      return rows;
+    }
+
+    const PART_A_VOLTAGES = [
+      -1.0, -0.9, -0.8, -0.7, -0.6, -0.5, -0.4, -0.3, -0.2, -0.1, 0.0,
+      0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0
+    ];
+
+    const PART_B_VOLTAGES = [
+      -5.0, -4.5, -4.0, -3.5, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0,
+      0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45,
+      0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85
+    ];
+
+    const PART_C_VOLTAGES = [
+      -2.0, -1.8, -1.6, -1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2, 0.0,
+      0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9,
+      1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
+    ];
+
     const SAMPLES = {
+      lab_part_a: {
+        title: "Part A — Nichrome Wire I-V Curve",
+        vUnit: "V",
+        iUnit: "mA",
+        sweep: { start: -1.0, end: 1.0, step: 0.1 },
+        s1: {
+          enabled: true,
+          name: "Nichrome Wire",
+          color: "#059669",
+          model: "linear",
+          data: PART_A_VOLTAGES.map(v => ({ v, i: NaN }))
+        },
+        s2: {
+          enabled: false,
+          name: "Series 2",
+          color: "#2563eb",
+          model: "none",
+          data: PART_A_VOLTAGES.map(v => ({ v, i: NaN }))
+        }
+      },
+      lab_part_b: {
+        title: "Part B — Silicon Diode I-V Curve",
+        vUnit: "V",
+        iUnit: "mA",
+        sweep: { start: -5.0, end: 0.85, step: 0.05 },
+        s1: {
+          enabled: true,
+          name: "Silicon Diode",
+          color: "#2563eb",
+          model: "exp_offset",
+          data: PART_B_VOLTAGES.map(v => ({ v, i: NaN }))
+        },
+        s2: {
+          enabled: false,
+          name: "Series 2",
+          color: "#ea580c",
+          model: "none",
+          data: PART_B_VOLTAGES.map(v => ({ v, i: NaN }))
+        }
+      },
+      lab_part_c: {
+        title: "Part C — Solar Cell I-V Curve (Dark & Light)",
+        vUnit: "V",
+        iUnit: "µA",
+        sweep: { start: -2.0, end: 1.8, step: 0.1 },
+        s1: {
+          enabled: true,
+          name: "I_dark",
+          color: "#0284c7",
+          model: "exp_offset",
+          data: PART_C_VOLTAGES.map(v => ({ v, i: NaN }))
+        },
+        s2: {
+          enabled: true,
+          name: "I_light",
+          color: "#ea580c",
+          model: "pv_shunt",
+          data: PART_C_VOLTAGES.map(v => ({ v, i: NaN }))
+        }
+      },
       pv_single: {
         title: "Solar Cell (Illuminated PV) I-V Curve",
         vUnit: "V",
@@ -1049,6 +1409,23 @@
         seriesIdx: 0,
         v: null,
         dragging: false
+      },
+      plotMode: "track", // "track" | "boxzoom" | "pan"
+      zoom: {
+        active: false,
+        minV: null,
+        maxV: null,
+        minI: null,
+        maxI: null,
+        boxStart: null,
+        boxCur: null,
+        panStart: null
+      },
+      pvBox: {
+        enabled: false,
+        voc: 3.46,
+        isc: -0.65,
+        labelAreas: true
       },
       pins: [] // { seriesIdx, v, i, color, label }
     };
@@ -1527,11 +1904,30 @@
     }
 
     function computePlotBounds() {
+      if (state.zoom.active &&
+          isFinite(state.zoom.minV) && isFinite(state.zoom.maxV) &&
+          isFinite(state.zoom.minI) && isFinite(state.zoom.maxI)) {
+        const minV = state.zoom.minV, maxV = state.zoom.maxV;
+        const minI = state.zoom.minI, maxI = state.zoom.maxI;
+        return {
+          minV, maxV, minI, maxI,
+          stepV: niceStep(maxV - minV, 7),
+          stepI: niceStep(maxI - minI, 6)
+        };
+      }
+
       let minV = Infinity, maxV = -Infinity, minI = Infinity, maxI = -Infinity;
+      let prefillMinV = Infinity, prefillMaxV = -Infinity;
       state.series.forEach((s, idx) => {
         if (!s.enabled) return;
+        const validPts = [];
         for (const p of s.data) {
+          if (isFinite(p.v)) {
+            if (p.v < prefillMinV) prefillMinV = p.v;
+            if (p.v > prefillMaxV) prefillMaxV = p.v;
+          }
           if (isFinite(p.v) && isFinite(p.i)) {
+            validPts.push(p);
             if (p.v < minV) minV = p.v;
             if (p.v > maxV) maxV = p.v;
             if (p.i < minI) minI = p.i;
@@ -1539,8 +1935,8 @@
           }
         }
         const fit = state.fits[idx];
-        if (fit && fit.eval && s.data.length >= 2) {
-          const svs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+        if (fit && fit.eval && validPts.length >= 2) {
+          const svs = validPts.map(p => p.v);
           const sMin = Math.min(...svs), sMax = Math.max(...svs);
           for (let k = 0; k <= 120; k++) {
             const v = sMin + (sMax - sMin) * (k / 120);
@@ -1553,7 +1949,11 @@
         }
       });
 
-      if (!isFinite(minV)) { minV = -1; maxV = 5; minI = -1; maxI = 5; }
+      if (!isFinite(minV)) {
+        minV = isFinite(prefillMinV) ? prefillMinV : -1;
+        maxV = isFinite(prefillMaxV) ? prefillMaxV : 5;
+        minI = -1; maxI = 5;
+      }
       if (minV === maxV) { minV -= 1; maxV += 1; }
       if (minI === maxI) { minI -= 1; maxI += 1; }
 
@@ -1616,11 +2016,13 @@
       // Grid lines & Ticks
       ctx.font = "11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
       const xTicks = [];
-      for (let v = bounds.minV; v <= bounds.maxV + bounds.stepV * 0.001; v += bounds.stepV) {
+      const firstTickV = Math.ceil(bounds.minV / bounds.stepV - 1e-9) * bounds.stepV;
+      for (let v = firstTickV; v <= bounds.maxV + bounds.stepV * 0.001; v += bounds.stepV) {
         xTicks.push(Math.abs(v) < bounds.stepV * 1e-6 ? 0 : v);
       }
       const yTicks = [];
-      for (let y = bounds.minI; y <= bounds.maxI + bounds.stepI * 0.001; y += bounds.stepI) {
+      const firstTickI = Math.ceil(bounds.minI / bounds.stepI - 1e-9) * bounds.stepI;
+      for (let y = firstTickI; y <= bounds.maxI + bounds.stepI * 0.001; y += bounds.stepI) {
         yTicks.push(Math.abs(y) < bounds.stepI * 1e-6 ? 0 : y);
       }
 
@@ -1699,8 +2101,9 @@
       state.series.forEach((s, idx) => {
         if (!s.enabled) return;
         const fit = state.fits[idx];
-        if (!fit || !fit.eval || s.data.length < 2) return;
-        const vs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+        const validPts = s.data.filter(p => isFinite(p.v) && isFinite(p.i));
+        if (!fit || !fit.eval || validPts.length < 2) return;
+        const vs = validPts.map(p => p.v);
         const sMin = Math.min(...vs), sMax = Math.max(...vs);
         const steps = 320;
         ctx.strokeStyle = s.color;
@@ -1719,10 +2122,12 @@
       });
 
       // Draw data points
+      let totalPlottedPoints = 0;
       state.series.forEach((s) => {
         if (!s.enabled) return;
         for (const p of s.data) {
           if (!isFinite(p.v) || !isFinite(p.i)) continue;
+          totalPlottedPoints++;
           const px = mapX(p.v), py = mapY(p.i);
           ctx.beginPath();
           ctx.arc(px, py, 4.2, 0, Math.PI * 2);
@@ -1734,26 +2139,143 @@
         }
       });
 
+      // Friendly empty-state prompt when V is pre-filled and I has not been entered yet
+      if (totalPlottedPoints === 0 && !isExport) {
+        const msg1 = "Voltage (V) values are pre-filled and ready.";
+        const msg2 = "Enter your measured Current (I) values in the table to plot & fit.";
+        const boxW = Math.min(pw - 32, 420);
+        const boxH = 62;
+        const bx = pad.left + (pw - boxW) / 2;
+        const by = pad.top + (ph - boxH) / 2;
+        ctx.save();
+        ctx.fillStyle = "rgba(248, 250, 252, 0.94)";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeRect(bx, by, boxW, boxH);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(msg1, pad.left + pw / 2, by + 22, boxW - 18);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "500 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillText(msg2, pad.left + pw / 2, by + 43, boxW - 18);
+        ctx.restore();
+      }
+
+      const pUnit = getPowerUnit(state.vUnit, state.iUnit);
+
+      // Draw Theoretical Voc x Isc Box (outer dashed/hatched amber box)
+      if (state.pvBox.enabled && isFinite(state.pvBox.voc) && isFinite(state.pvBox.isc)) {
+        const voc = state.pvBox.voc;
+        const isc = state.pvBox.isc;
+        const x0 = mapX(0), y0 = mapY(0);
+        const xVoc = mapX(voc), yIsc = mapY(isc);
+        const rx = Math.min(x0, xVoc), ry = Math.min(y0, yIsc);
+        const rw = Math.abs(xVoc - x0), rh = Math.abs(yIsc - y0);
+
+        ctx.save();
+        // Translucent amber fill
+        ctx.fillStyle = "rgba(217, 119, 6, 0.09)";
+        ctx.fillRect(rx, ry, rw, rh);
+
+        // Subtle diagonal hatching clipped to the Voc x Isc box
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.18)";
+        ctx.lineWidth = 1;
+        const diagSpan = rw + rh;
+        for (let d = -rh; d < diagSpan; d += 12) {
+          ctx.beginPath();
+          ctx.moveTo(rx + d, ry);
+          ctx.lineTo(rx + d - rh, ry + rh);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Dashed outer border
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.setLineDash([]);
+
+        // Axis markers for Voc and Isc
+        ctx.fillStyle = "#b45309";
+        ctx.beginPath(); ctx.arc(xVoc, y0, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x0, yIsc, 4, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = isc < 0 ? "bottom" : "top";
+        ctx.fillText(`Voc=${fmtNum(voc, 3)}`, xVoc, isc < 0 ? y0 - 6 : y0 + 6);
+
+        ctx.textAlign = voc >= 0 ? "right" : "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`Isc=${fmtNum(isc, 3)}`, voc >= 0 ? x0 - 7 : x0 + 7, yIsc);
+
+        // Optional area label inside Voc x Isc corner
+        if (state.pvBox.labelAreas && rw > 45 && rh > 20) {
+          const theoP = Math.abs(voc * isc);
+          const lbl = `Voc×Isc = ${fmtNum(theoP, 3)} ${pUnit}`;
+          ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const tw = ctx.measureText(lbl).width + 10;
+          const lx = Math.max(rx + 4, rx + rw - tw - 4);
+          const ly = isc < 0 ? ry + rh - 20 : ry + 4;
+          ctx.fillStyle = "rgba(255, 251, 235, 0.92)";
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1;
+          ctx.fillRect(lx, ly, tw, 17);
+          ctx.strokeRect(lx, ly, tw, 17);
+          ctx.fillStyle = "#92400e";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lbl, lx + 5, ly + 8.5);
+        }
+        ctx.restore();
+      }
+
       // Draw Pinned Points (if enabled for export or interactive)
       if (!isExport || state.options.exportPins) {
-        const pUnit = getPowerUnit(state.vUnit, state.iUnit);
         for (const pin of state.pins) {
           const px = mapX(pin.v), py = mapY(pin.i);
-          if (state.options.pinBox && bounds.minV <= 0 && bounds.maxV >= 0 && bounds.minI <= 0 && bounds.maxI >= 0) {
+          if (state.options.pinBox) {
             const x0 = mapX(0), y0 = mapY(0);
+            const rx = Math.min(x0, px), ry = Math.min(y0, py);
+            const rw = Math.abs(px - x0), rh = Math.abs(py - y0);
             ctx.save();
-            ctx.fillStyle = "rgba(37, 99, 235, 0.08)";
-            ctx.fillRect(Math.min(x0, px), Math.min(y0, py), Math.abs(px - x0), Math.abs(py - y0));
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = "#2563eb";
-            ctx.lineWidth = 1.2;
-            ctx.strokeRect(Math.min(x0, px), Math.min(y0, py), Math.abs(px - x0), Math.abs(py - y0));
+            ctx.fillStyle = "rgba(5, 150, 105, 0.18)";
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeStyle = "#059669";
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(rx, ry, rw, rh);
+
+            if (state.pvBox.labelAreas && rw > 45 && rh > 20) {
+              const pinP = Math.abs(pin.v * pin.i);
+              const lbl = `Pmax = ${fmtNum(pinP, 3)} ${pUnit}`;
+              ctx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+              const tw = ctx.measureText(lbl).width + 10;
+              const lx = rx + 5;
+              const ly = ry + 5;
+              ctx.fillStyle = "rgba(236, 253, 245, 0.94)";
+              ctx.strokeStyle = "#10b981";
+              ctx.lineWidth = 1;
+              ctx.fillRect(lx, ly, tw, 17);
+              ctx.strokeRect(lx, ly, tw, 17);
+              ctx.fillStyle = "#065f46";
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              ctx.fillText(lbl, lx + 5, ly + 8.5);
+            }
             ctx.restore();
           }
           // Pin dot
           ctx.beginPath();
           ctx.arc(px, py, 6, 0, Math.PI * 2);
-          ctx.fillStyle = "#1e293b";
+          ctx.fillStyle = "#047857";
           ctx.fill();
           ctx.lineWidth = 2;
           ctx.strokeStyle = "#ffffff";
@@ -1775,6 +2297,22 @@
           ctx.textBaseline = "middle";
           ctx.fillText(lbl, lx + 5, ly + 9);
         }
+      }
+
+      // Draw Box-Zoom Selection Rectangle (interactive only)
+      if (!isExport && state.plotMode === "boxzoom" && state.zoom.boxStart && state.zoom.boxCur) {
+        const bx = Math.min(state.zoom.boxStart.x, state.zoom.boxCur.x);
+        const by = Math.min(state.zoom.boxStart.y, state.zoom.boxCur.y);
+        const bw = Math.abs(state.zoom.boxCur.x - state.zoom.boxStart.x);
+        const bh = Math.abs(state.zoom.boxCur.y - state.zoom.boxStart.y);
+        ctx.save();
+        ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.restore();
       }
 
       // Draw Interactive Tracker Crosshair (not included in PNG export)
@@ -1896,7 +2434,92 @@
       updateFitResultsUI();
       updateTrackerAvailability();
       updateTrackerHUD();
+      renderPinList();
+      updatePvBoxUI();
+      updateZoomResetBtn();
       redrawInteractivePlot();
+    }
+
+    function updateZoomResetBtn() {
+      const btn = document.getElementById("zoomResetBtn");
+      btn.classList.toggle("is-zoomed", state.zoom.active);
+    }
+
+    function renderPinList() {
+      const el = document.getElementById("pinList");
+      el.innerHTML = "";
+      if (state.pins.length === 0) return;
+      const pUnit = getPowerUnit(state.vUnit, state.iUnit);
+      state.pins.forEach((pin, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "pin-chip";
+        const pAbs = Math.abs(pin.v * pin.i);
+        chip.innerHTML = `Pin ${idx + 1}: (${fmtNum(pin.v, 3)} ${state.vUnit}, ${fmtNum(pin.i, 3)} ${state.iUnit}) · |P|=${fmtNum(pAbs, 3)} ${pUnit} <button data-del-pin="${idx}" title="Remove pin">✕</button>`;
+        el.appendChild(chip);
+      });
+    }
+
+    function updatePvBoxUI() {
+      document.getElementById("vocLabel").innerHTML = `V<sub>oc</sub> (${state.vUnit})`;
+      document.getElementById("iscLabel").innerHTML = `I<sub>sc</sub> (${state.iUnit})`;
+      const pUnit = getPowerUnit(state.vUnit, state.iUnit);
+      const areaEl = document.getElementById("pvBoxAreaVal");
+      const cmpSpan = document.getElementById("pvAreaCompareSpan");
+      const cmpVal = document.getElementById("pvAreaCompareVal");
+
+      if (isFinite(state.pvBox.voc) && isFinite(state.pvBox.isc)) {
+        const theoP = Math.abs(state.pvBox.voc * state.pvBox.isc);
+        areaEl.textContent = `${fmtNum(theoP, 4)} ${pUnit}`;
+        if (state.pins.length > 0 && theoP > 1e-18) {
+          const lastPin = state.pins[state.pins.length - 1];
+          const pinP = Math.abs(lastPin.v * lastPin.i);
+          const ratio = (pinP / theoP) * 100;
+          const diff = theoP - pinP;
+          cmpSpan.style.display = "inline";
+          cmpVal.textContent = `${ratio.toFixed(1)}% (Δ = ${fmtNum(diff, 3)} ${pUnit})`;
+        } else {
+          cmpSpan.style.display = "none";
+        }
+      } else {
+        areaEl.textContent = "—";
+        cmpSpan.style.display = "none";
+      }
+    }
+
+    function resetZoom() {
+      state.zoom.active = false;
+      state.zoom.minV = state.zoom.maxV = state.zoom.minI = state.zoom.maxI = null;
+      updateZoomResetBtn();
+      redrawInteractivePlot();
+    }
+
+    function zoomAround(factor, centerV = null, centerI = null) {
+      const b = lastPlotGeometry ? lastPlotGeometry.bounds : computePlotBounds();
+      const cv = centerV !== null ? centerV : 0.5 * (b.minV + b.maxV);
+      const ci = centerI !== null ? centerI : 0.5 * (b.minI + b.maxI);
+      const newMinV = cv - (cv - b.minV) * factor;
+      const newMaxV = cv + (b.maxV - cv) * factor;
+      const newMinI = ci - (ci - b.minI) * factor;
+      const newMaxI = ci + (b.maxI - ci) * factor;
+      if (Math.abs(newMaxV - newMinV) < 1e-9 || Math.abs(newMaxI - newMinI) < 1e-12) return;
+      state.zoom.active = true;
+      state.zoom.minV = newMinV;
+      state.zoom.maxV = newMaxV;
+      state.zoom.minI = newMinI;
+      state.zoom.maxI = newMaxI;
+      updateZoomResetBtn();
+      redrawInteractivePlot();
+    }
+
+    function setPlotMode(mode) {
+      state.plotMode = mode;
+      document.querySelectorAll(".seg-btn[data-mode]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      const container = document.getElementById("plotContainer");
+      container.classList.remove("mode-pan", "mode-boxzoom", "dragging");
+      if (mode === "pan") container.classList.add("mode-pan");
+      if (mode === "boxzoom") container.classList.add("mode-boxzoom");
     }
 
     function updateTabsUI() {
@@ -1925,11 +2548,13 @@
       const tbody = document.getElementById("dataTableBody");
       tbody.innerHTML = "";
       s.data.forEach((row, idx) => {
+        const hasV = isFinite(row.v);
+        const hasI = isFinite(row.i);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="row-idx">${idx + 1}</td>
-          <td><input type="number" step="any" data-idx="${idx}" data-field="v" value="${isFinite(row.v) ? row.v : ""}" /></td>
-          <td><input type="number" step="any" data-idx="${idx}" data-field="i" value="${isFinite(row.i) ? row.i : ""}" /></td>
+          <td><input type="number" step="any" data-idx="${idx}" data-field="v" placeholder="V" value="${hasV ? row.v : ""}" /></td>
+          <td><input type="number" step="any" data-idx="${idx}" data-field="i" class="${hasI ? "" : "i-empty"}" placeholder="Enter I" value="${hasI ? row.i : ""}" /></td>
           <td><button class="btn btn-danger-ghost" data-del="${idx}" title="Delete row">✕</button></td>
         `;
         tbody.appendChild(tr);
@@ -1961,9 +2586,12 @@
             <p style="font-size:0.8rem; color:var(--warning);">${fit.error}</p>
           `;
         } else {
-          const extraMetric = fit.model === "linear"
-            ? `<span>Resistance R = 1/m: <strong>${formatResistanceFromSlope(fit.params.m, state.vUnit, state.iUnit)}</strong></span>`
-            : "";
+          let extraMetric = "";
+          if (fit.model === "linear") {
+            extraMetric = `<span>Resistance R = 1/m: <strong>${formatResistanceFromSlope(fit.params.m, state.vUnit, state.iUnit)}</strong></span>`;
+          } else if (fit.model === "pv_shunt") {
+            extraMetric = `<span>Shunt R<sub>sh</sub> = 1/c: <strong>${formatResistanceFromSlope(fit.params.c, state.vUnit, state.iUnit)}</strong></span>`;
+          }
           const r2Display = fit.model === "spline" ? "Interpolated" : fit.r2.toFixed(6);
           div.innerHTML = `
             <div class="fit-result-header">
@@ -1990,7 +2618,7 @@
 
     function getTrackedRange(seriesIdx) {
       const s = state.series[seriesIdx];
-      const vs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+      const vs = s.data.filter(p => isFinite(p.v) && isFinite(p.i)).map(p => p.v);
       if (vs.length < 2) return null;
       return { minV: Math.min(...vs), maxV: Math.max(...vs) };
     }
@@ -2082,74 +2710,174 @@
       state.xLabel = `Voltage (${state.vUnit})`;
       state.yLabel = `Current (${state.iUnit})`;
       state.pins = [];
+      state.zoom.active = false;
+      state.zoom.minV = state.zoom.maxV = state.zoom.minI = state.zoom.maxI = null;
+
+      if (key === "pv_single" || key === "pv_dual") {
+        state.pvBox.voc = 3.46;
+        state.pvBox.isc = -0.65;
+        document.getElementById("vocInput").value = "3.46";
+        document.getElementById("iscInput").value = "-0.65";
+      } else {
+        state.pvBox.enabled = false;
+        state.pvBox.voc = NaN;
+        state.pvBox.isc = NaN;
+        document.getElementById("optShowPvBox").checked = false;
+        document.getElementById("vocInput").value = "";
+        document.getElementById("iscInput").value = "";
+      }
+
+      if (smp.sweep) {
+        document.getElementById("vSweepStart").value = smp.sweep.start;
+        document.getElementById("vSweepEnd").value = smp.sweep.end;
+        document.getElementById("vSweepStep").value = smp.sweep.step;
+      }
 
       state.series[0] = { ...smp.s1, data: smp.s1.data.map(p => ({ ...p })) };
       state.series[1] = { ...smp.s2, data: smp.s2.data.map(p => ({ ...p })) };
       state.activeTab = 0;
 
+      // Sync form inputs with loaded sample
       document.getElementById("vUnitSelect").value = state.vUnit;
       document.getElementById("iUnitSelect").value = state.iUnit;
       document.getElementById("chartTitleInput").value = state.chartTitle;
       document.getElementById("xLabelInput").value = state.xLabel;
       document.getElementById("yLabelInput").value = state.yLabel;
-
-      document.querySelectorAll(".series-tab").forEach(t => t.classList.remove("active"));
-      document.getElementById("tabBtn0").classList.add("active");
+      document.querySelectorAll(".series-tab").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.tab) === state.activeTab);
+      });
 
       renderActiveSeriesControls();
       updateAll();
     }
 
     function parsePastedData(text) {
+      const twoCol = [];
+      const oneCol = [];
       const lines = text.split(/\r?\n/);
-      const parsed = [];
-      for (let raw of lines) {
-        const line = raw.trim();
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
         if (!line) continue;
-        let parts;
-        if (line.includes("\t")) {
-          parts = line.split("\t").map(s => s.trim().replace(",", "."));
-        } else if (line.includes(";")) {
-          parts = line.split(";").map(s => s.trim().replace(",", "."));
-        } else if (line.includes(",")) {
-          parts = line.split(",").map(s => s.trim());
-        } else {
-          parts = line.split(/\s+/);
+        // Split by tab, comma, semicolon, or whitespace
+        const parts = line.split(/[\t,;]+|\s+/).filter(Boolean);
+        if (parts.length >= 2) {
+          const v = Number(parts[0]);
+          const i = Number(parts[1]);
+          if (isFinite(v) && isFinite(i)) {
+            twoCol.push({ v, i });
+            continue;
+          }
         }
-        if (parts.length < 2) continue;
-        const v = parseFloat(parts[0]);
-        const i = parseFloat(parts[1]);
-        if (isFinite(v) && isFinite(i)) {
-          parsed.push({ v, i });
+        if (parts.length === 1) {
+          const val = Number(parts[0]);
+          if (isFinite(val)) oneCol.push(val);
         }
       }
-      return parsed;
+      if (twoCol.length > 0) return { mode: "vi", rows: twoCol };
+      if (oneCol.length > 0) return { mode: "i_only", values: oneCol };
+      return { mode: "empty", rows: [] };
+    }
+
+    function encodeVSweepParam(data) {
+      const vs = data.filter(p => isFinite(p.v)).map(p => p.v);
+      if (vs.length < 2) return vs.join(",");
+      const step = vs[1] - vs[0];
+      let uniform = Math.abs(step) > 1e-12;
+      for (let k = 2; k < vs.length && uniform; k++) {
+        if (Math.abs((vs[k] - vs[k - 1]) - step) > Math.max(1e-5, Math.abs(step) * 1e-3)) {
+          uniform = false;
+        }
+      }
+      if (uniform) {
+        return `${vs[0]}:${vs[vs.length - 1]}:${Number(Math.abs(step).toPrecision(6))}`;
+      }
+      return vs.join(",");
+    }
+
+    function initFromUrlOrDefault() {
+      const params = new URLSearchParams(window.location.search);
+      const preset = params.get("preset");
+      const defaultKey = (preset && SAMPLES[preset]) ? preset : "lab_part_a";
+      loadSample(defaultKey);
+      document.getElementById("sampleSelect").value = defaultKey;
+
+      const vParam = params.get("v");
+      if (vParam) {
+        let rows = [];
+        if (vParam.includes(":")) {
+          const [s, e, st] = vParam.split(":").map(Number);
+          rows = generateVSweep(s, e, st);
+          if (isFinite(s)) document.getElementById("vSweepStart").value = s;
+          if (isFinite(e)) document.getElementById("vSweepEnd").value = e;
+          if (isFinite(st)) document.getElementById("vSweepStep").value = st;
+        } else {
+          rows = vParam.split(",").map(Number).filter(isFinite).map(v => ({ v, i: NaN }));
+        }
+        if (rows.length > 0) {
+          state.series[0].data = rows.map(r => ({ ...r }));
+          state.series[1].data = rows.map(r => ({ ...r }));
+        }
+      }
+
+      const vUnit = params.get("vUnit");
+      if (vUnit === "V" || vUnit === "mV") {
+        state.vUnit = vUnit;
+        state.xLabel = `Voltage (${vUnit})`;
+        document.getElementById("vUnitSelect").value = vUnit;
+        document.getElementById("xLabelInput").value = state.xLabel;
+      }
+      const iUnit = params.get("iUnit");
+      if (iUnit === "A" || iUnit === "mA" || iUnit === "µA") {
+        state.iUnit = iUnit;
+        state.yLabel = `Current (${iUnit})`;
+        document.getElementById("iUnitSelect").value = iUnit;
+        document.getElementById("yLabelInput").value = state.yLabel;
+      }
+      const model = params.get("model");
+      if (model && document.querySelector(`#fitModelSelect option[value="${model}"]`)) {
+        state.series[0].model = model;
+      }
+      if (params.get("dual") === "1") {
+        state.series[1].enabled = true;
+      }
+      const title = params.get("title");
+      if (title) {
+        state.chartTitle = title;
+        document.getElementById("chartTitleInput").value = title;
+      }
+
+      renderActiveSeriesControls();
+      updateAll();
     }
 
     /*************************************************************************
      * 7. EVENT LISTENERS
      *************************************************************************/
-    // Sample selector
+
+    // Sample Selector
     document.getElementById("sampleSelect").addEventListener("change", (e) => {
       loadSample(e.target.value);
       showToast("Loaded sample dataset");
     });
 
-    // Series tabs
+    // Series Tabs
     document.querySelectorAll(".series-tab").forEach(btn => {
       btn.addEventListener("click", () => {
         state.activeTab = Number(btn.dataset.tab);
-        document.querySelectorAll(".series-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll(".series-tab").forEach(b => {
+          b.classList.toggle("active", b === btn);
+        });
         renderActiveSeriesControls();
       });
     });
 
+    // Series 2 Enable Toggle
     document.getElementById("series2Enable").addEventListener("change", (e) => {
       state.series[1].enabled = e.target.checked;
       updateAll();
     });
 
+    // Series Metadata & Fit Model
     document.getElementById("seriesNameInput").addEventListener("input", (e) => {
       state.series[state.activeTab].name = e.target.value;
       updateAll();
@@ -2165,18 +2893,136 @@
       updateAll();
     });
 
-    // Data table edits
-    document.getElementById("dataTableBody").addEventListener("input", (e) => {
-      const inp = e.target;
-      if (inp.tagName !== "INPUT") return;
+    // Data Table Actions
+    document.getElementById("toggleVSweepBtn").addEventListener("click", () => {
+      document.getElementById("vSweepPanel").classList.toggle("open");
+    });
+
+    document.getElementById("applyVSweepBtn").addEventListener("click", () => {
+      const start = parseFloat(document.getElementById("vSweepStart").value);
+      const end = parseFloat(document.getElementById("vSweepEnd").value);
+      const step = parseFloat(document.getElementById("vSweepStep").value);
+      const rows = generateVSweep(start, end, step);
+      if (rows.length === 0) {
+        showToast("Enter valid Start V, End V, and positive Step");
+        return;
+      }
+      state.series[state.activeTab].data = rows.map(r => ({ ...r }));
+      if (document.getElementById("vSweepSyncS2").checked) {
+        const otherIdx = state.activeTab === 0 ? 1 : 0;
+        state.series[otherIdx].data = rows.map(r => ({ ...r }));
+      }
+      state.pins = [];
+      resetZoom();
+      renderDataTable();
+      updateAll();
+      document.getElementById("vSweepPanel").classList.remove("open");
+      showToast(`Pre-filled ${rows.length} Voltage values`);
+      const firstI = document.querySelector('#dataTableBody input[data-idx="0"][data-field="i"]');
+      if (firstI) firstI.focus();
+    });
+
+    document.getElementById("copyLabLinkBtn").addEventListener("click", () => {
+      const active = state.series[state.activeTab];
+      const vEncoded = encodeVSweepParam(active.data);
+      const params = new URLSearchParams();
+      if (vEncoded) params.set("v", vEncoded);
+      params.set("vUnit", state.vUnit);
+      params.set("iUnit", state.iUnit);
+      params.set("model", state.series[0].model);
+      if (state.series[1].enabled) params.set("dual", "1");
+      if (state.chartTitle.trim()) params.set("title", state.chartTitle.trim());
+      const baseUrl = window.location.href.split("?")[0];
+      const fullUrl = `${baseUrl}?${params.toString()}`;
+      const ta = document.createElement("textarea");
+      ta.value = fullUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Class link copied with pre-filled V table");
+    });
+
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      const s = state.series[state.activeTab];
+      let nextV = NaN;
+      if (s.data.length >= 2) {
+        const v1 = s.data[s.data.length - 2].v;
+        const v2 = s.data[s.data.length - 1].v;
+        if (isFinite(v1) && isFinite(v2)) {
+          nextV = Number((v2 + (v2 - v1)).toPrecision(7));
+        }
+      }
+      s.data.push({ v: nextV, i: NaN });
+      renderDataTable();
+      const tbody = document.getElementById("dataTableBody");
+      const targetField = isFinite(nextV) ? "i" : "v";
+      const lastInput = tbody.querySelector(`tr:last-child input[data-field='${targetField}']`);
+      if (lastInput) lastInput.focus();
+    });
+
+    document.getElementById("sortRowsBtn").addEventListener("click", () => {
+      const s = state.series[state.activeTab];
+      s.data.sort((a, b) => {
+        const av = isFinite(a.v) ? a.v : Infinity;
+        const bv = isFinite(b.v) ? b.v : Infinity;
+        return av - bv;
+      });
+      renderDataTable();
+      updateAll();
+      showToast("Sorted rows by Voltage");
+    });
+
+    document.getElementById("clearIOnlyBtn").addEventListener("click", () => {
+      const s = state.series[state.activeTab];
+      s.data.forEach(row => { row.i = NaN; });
+      state.pins = state.pins.filter(p => p.seriesIdx !== state.activeTab);
+      renderDataTable();
+      updateAll();
+      showToast("Cleared Current (I) values — V values kept");
+    });
+
+    document.getElementById("clearRowsBtn").addEventListener("click", () => {
+      state.series[state.activeTab].data = [];
+      state.pins = state.pins.filter(p => p.seriesIdx !== state.activeTab);
+      renderDataTable();
+      updateAll();
+      showToast("Cleared all rows");
+    });
+
+    // Data Table Cell Edits & Row Deletion
+    const dataTableBody = document.getElementById("dataTableBody");
+    dataTableBody.addEventListener("input", (e) => {
+      const inp = e.target.closest("input[data-idx]");
+      if (!inp) return;
       const idx = Number(inp.dataset.idx);
       const field = inp.dataset.field;
-      const val = parseFloat(inp.value);
-      state.series[state.activeTab].data[idx][field] = isFinite(val) ? val : NaN;
+      const val = inp.value.trim() === "" ? NaN : parseFloat(inp.value);
+      state.series[state.activeTab].data[idx][field] = val;
+      if (field === "i") {
+        inp.classList.toggle("i-empty", !isFinite(val));
+      }
       updateAll();
     });
 
-    document.getElementById("dataTableBody").addEventListener("click", (e) => {
+    dataTableBody.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const inp = e.target.closest("input[data-idx]");
+      if (!inp) return;
+      e.preventDefault();
+      const idx = Number(inp.dataset.idx);
+      const field = inp.dataset.field;
+      const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+      const target = dataTableBody.querySelector(`input[data-idx="${nextIdx}"][data-field="${field}"]`);
+      if (target) {
+        target.focus();
+        target.select();
+      } else if (!e.shiftKey) {
+        document.getElementById("addRowBtn").click();
+      }
+    });
+
+    dataTableBody.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-del]");
       if (!btn) return;
       const idx = Number(btn.dataset.del);
@@ -2185,53 +3031,58 @@
       updateAll();
     });
 
-    document.getElementById("addRowBtn").addEventListener("click", () => {
-      const data = state.series[state.activeTab].data;
-      const lastV = data.length && isFinite(data[data.length - 1].v) ? data[data.length - 1].v + 0.5 : 0;
-      data.push({ v: Number(lastV.toFixed(3)), i: 0 });
-      renderDataTable();
-      updateAll();
-    });
-
-    document.getElementById("sortRowsBtn").addEventListener("click", () => {
-      state.series[state.activeTab].data.sort((a, b) => (a.v || 0) - (b.v || 0));
-      renderDataTable();
-      updateAll();
-      showToast("Sorted data by Voltage (V)");
-    });
-
-    document.getElementById("clearRowsBtn").addEventListener("click", () => {
-      state.series[state.activeTab].data = [];
-      state.pins = state.pins.filter(p => p.seriesIdx !== state.activeTab);
-      renderDataTable();
-      updateAll();
-    });
-
-    // Paste Modal
+    // Paste Modal Controls
     const pasteModal = document.getElementById("pasteModal");
-    document.getElementById("openPasteBtn").addEventListener("click", () => {
-      document.getElementById("pasteTextarea").value = "";
+    const pasteTextarea = document.getElementById("pasteTextarea");
+
+    function openPasteModal() {
+      pasteTextarea.value = "";
       pasteModal.classList.add("open");
-      setTimeout(() => document.getElementById("pasteTextarea").focus(), 50);
+      setTimeout(() => pasteTextarea.focus(), 40);
+    }
+
+    function closePasteModal() {
+      pasteModal.classList.remove("open");
+    }
+
+    document.getElementById("openPasteBtn").addEventListener("click", openPasteModal);
+    document.getElementById("closePasteBtn").addEventListener("click", closePasteModal);
+    document.getElementById("cancelPasteBtn").addEventListener("click", closePasteModal);
+    pasteModal.addEventListener("click", (e) => {
+      if (e.target === pasteModal) closePasteModal();
     });
-    const closePaste = () => pasteModal.classList.remove("open");
-    document.getElementById("closePasteBtn").addEventListener("click", closePaste);
-    document.getElementById("cancelPasteBtn").addEventListener("click", closePaste);
+
     document.getElementById("applyPasteBtn").addEventListener("click", () => {
-      const parsed = parsePastedData(document.getElementById("pasteTextarea").value);
-      if (parsed.length === 0) {
-        showToast("No valid V, I numeric pairs found.");
+      const parsed = parsePastedData(pasteTextarea.value);
+      if (parsed.mode === "empty") {
+        showToast("No valid numeric values found");
         return;
       }
-      state.series[state.activeTab].data = parsed;
-      if (state.activeTab === 1) {
+      const s = state.series[state.activeTab];
+      if (parsed.mode === "vi") {
+        s.data = parsed.rows;
+      } else if (parsed.mode === "i_only") {
+        // Fill pasted single-column Current values into existing pre-filled V rows
+        parsed.values.forEach((iVal, idx) => {
+          if (idx < s.data.length) {
+            s.data[idx].i = iVal;
+          } else {
+            s.data.push({ v: NaN, i: iVal });
+          }
+        });
+      }
+      if (state.activeTab === 1 && !state.series[1].enabled) {
         state.series[1].enabled = true;
         document.getElementById("series2Enable").checked = true;
       }
-      closePaste();
+      resetZoom();
       renderDataTable();
       updateAll();
-      showToast(`Imported ${parsed.length} data points`);
+      closePasteModal();
+      const count = parsed.mode === "vi" ? parsed.rows.length : parsed.values.length;
+      showToast(parsed.mode === "vi"
+        ? `Imported ${count} (V, I) points`
+        : `Filled ${count} Current (I) values into pre-filled V rows`);
     });
 
     // Units & Plot Settings
@@ -2259,11 +3110,13 @@
       state.chartTitle = e.target.value;
       redrawInteractivePlot();
     });
+
     document.getElementById("xLabelInput").addEventListener("input", (e) => {
       state.xLabel = e.target.value;
       state.customXLabel = true;
       redrawInteractivePlot();
     });
+
     document.getElementById("yLabelInput").addEventListener("input", (e) => {
       state.yLabel = e.target.value;
       state.customYLabel = true;
@@ -2316,8 +3169,15 @@
       if (e.key === "ArrowRight") { e.preventDefault(); nudgeTracker(e.shiftKey ? 10 : 2); }
     });
 
-    // Canvas Mouse / Touch Tracking
+    // Canvas Mouse / Touch Tracking, Box Zoom & Pan
     const plotCanvas = document.getElementById("plotCanvas");
+    const plotContainer = document.getElementById("plotContainer");
+
+    function getCanvasCoords(clientX, clientY) {
+      const rect = plotCanvas.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
     function updateTrackerFromClientX(clientX) {
       if (!lastPlotGeometry) return;
       const range = getTrackedRange(state.tracker.seriesIdx);
@@ -2335,24 +3195,110 @@
       redrawInteractivePlot();
     }
 
-    plotCanvas.addEventListener("mousedown", (e) => {
-      state.tracker.dragging = true;
-      updateTrackerFromClientX(e.clientX);
+    // Mode & Zoom Toolbar buttons
+    document.querySelectorAll(".seg-btn[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => setPlotMode(btn.dataset.mode));
     });
-    window.addEventListener("mouseup", () => { state.tracker.dragging = false; });
-    plotCanvas.addEventListener("mousemove", (e) => {
-      if (state.tracker.dragging || e.buttons === 0) {
+    document.getElementById("zoomInBtn").addEventListener("click", () => zoomAround(0.7));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => zoomAround(1.4));
+    document.getElementById("zoomResetBtn").addEventListener("click", resetZoom);
+
+    plotCanvas.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      resetZoom();
+    });
+
+    plotCanvas.addEventListener("wheel", (e) => {
+      if (!lastPlotGeometry) return;
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      const { pad, pw, ph, bounds } = lastPlotGeometry;
+      if (pt.x < pad.left || pt.x > pad.left + pw || pt.y < pad.top || pt.y > pad.top + ph) return;
+      e.preventDefault();
+      const centerV = bounds.minV + ((pt.x - pad.left) / pw) * (bounds.maxV - bounds.minV);
+      const centerI = bounds.minI + ((pad.top + ph - pt.y) / ph) * (bounds.maxI - bounds.minI);
+      const factor = e.deltaY < 0 ? 0.82 : 1.22;
+      zoomAround(factor, centerV, centerI);
+    }, { passive: false });
+
+    plotCanvas.addEventListener("mousedown", (e) => {
+      if (!lastPlotGeometry) return;
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      if (state.plotMode === "track") {
+        state.tracker.dragging = true;
         updateTrackerFromClientX(e.clientX);
+      } else if (state.plotMode === "boxzoom") {
+        state.zoom.boxStart = pt;
+        state.zoom.boxCur = pt;
+      } else if (state.plotMode === "pan") {
+        state.zoom.panStart = { x: pt.x, y: pt.y, bounds: { ...lastPlotGeometry.bounds } };
+        plotContainer.classList.add("dragging");
       }
     });
+
+    window.addEventListener("mouseup", () => {
+      state.tracker.dragging = false;
+      plotContainer.classList.remove("dragging");
+
+      if (state.plotMode === "boxzoom" && state.zoom.boxStart && state.zoom.boxCur && lastPlotGeometry) {
+        const { pad, pw, ph, bounds } = lastPlotGeometry;
+        const x1 = Math.max(pad.left, Math.min(pad.left + pw, state.zoom.boxStart.x));
+        const x2 = Math.max(pad.left, Math.min(pad.left + pw, state.zoom.boxCur.x));
+        const y1 = Math.max(pad.top, Math.min(pad.top + ph, state.zoom.boxStart.y));
+        const y2 = Math.max(pad.top, Math.min(pad.top + ph, state.zoom.boxCur.y));
+        if (Math.abs(x2 - x1) > 10 && Math.abs(y2 - y1) > 10) {
+          const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+          const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+          state.zoom.active = true;
+          state.zoom.minV = bounds.minV + ((minX - pad.left) / pw) * (bounds.maxV - bounds.minV);
+          state.zoom.maxV = bounds.minV + ((maxX - pad.left) / pw) * (bounds.maxV - bounds.minV);
+          state.zoom.maxI = bounds.minI + ((pad.top + ph - minY) / ph) * (bounds.maxI - bounds.minI);
+          state.zoom.minI = bounds.minI + ((pad.top + ph - maxY) / ph) * (bounds.maxI - bounds.minI);
+          updateZoomResetBtn();
+        }
+        state.zoom.boxStart = null;
+        state.zoom.boxCur = null;
+        redrawInteractivePlot();
+      }
+      state.zoom.panStart = null;
+    });
+
+    plotCanvas.addEventListener("mousemove", (e) => {
+      if (!lastPlotGeometry) return;
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      if (state.plotMode === "track") {
+        if (state.tracker.dragging || e.buttons === 0) {
+          updateTrackerFromClientX(e.clientX);
+        }
+      } else if (state.plotMode === "boxzoom" && state.zoom.boxStart) {
+        state.zoom.boxCur = pt;
+        redrawInteractivePlot();
+      } else if (state.plotMode === "pan" && state.zoom.panStart) {
+        const { pw, ph } = lastPlotGeometry;
+        const b = state.zoom.panStart.bounds;
+        const dV = ((pt.x - state.zoom.panStart.x) / pw) * (b.maxV - b.minV);
+        const dI = ((pt.y - state.zoom.panStart.y) / ph) * (b.maxI - b.minI);
+        state.zoom.active = true;
+        state.zoom.minV = b.minV - dV;
+        state.zoom.maxV = b.maxV - dV;
+        state.zoom.minI = b.minI + dI;
+        state.zoom.maxI = b.maxI + dI;
+        updateZoomResetBtn();
+        redrawInteractivePlot();
+      }
+    });
+
     plotCanvas.addEventListener("touchstart", (e) => {
-      if (e.touches.length) updateTrackerFromClientX(e.touches[0].clientX);
+      if (state.plotMode === "track" && e.touches.length) {
+        updateTrackerFromClientX(e.touches[0].clientX);
+      }
     }, { passive: true });
     plotCanvas.addEventListener("touchmove", (e) => {
-      if (e.touches.length) updateTrackerFromClientX(e.touches[0].clientX);
+      if (state.plotMode === "track" && e.touches.length) {
+        updateTrackerFromClientX(e.touches[0].clientX);
+      }
     }, { passive: true });
 
-    // Pin Point
+    // Pin Point & Pin List
     document.getElementById("pinPointBtn").addEventListener("click", () => {
       const idx = state.tracker.seriesIdx;
       const fit = state.fits[idx];
@@ -2360,12 +3306,56 @@
       const v = state.tracker.v;
       const i = fit.eval(v);
       state.pins.push({ seriesIdx: idx, v, i, color: state.series[idx].color });
+      renderPinList();
+      updatePvBoxUI();
       redrawInteractivePlot();
       showToast("Pinned point on graph");
     });
 
     document.getElementById("clearPinsBtn").addEventListener("click", () => {
       state.pins = [];
+      renderPinList();
+      updatePvBoxUI();
+      redrawInteractivePlot();
+    });
+
+    document.getElementById("pinList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-del-pin]");
+      if (!btn) return;
+      state.pins.splice(Number(btn.dataset.delPin), 1);
+      renderPinList();
+      updatePvBoxUI();
+      redrawInteractivePlot();
+    });
+
+    // PV Theoretical Box (Voc x Isc) Controls
+    document.getElementById("optShowPvBox").addEventListener("change", (e) => {
+      state.pvBox.enabled = e.target.checked;
+      redrawInteractivePlot();
+    });
+    document.getElementById("vocInput").addEventListener("input", (e) => {
+      state.pvBox.voc = parseFloat(e.target.value);
+      updatePvBoxUI();
+      redrawInteractivePlot();
+    });
+    document.getElementById("iscInput").addEventListener("input", (e) => {
+      state.pvBox.isc = parseFloat(e.target.value);
+      updatePvBoxUI();
+      redrawInteractivePlot();
+    });
+    document.getElementById("flipIscSignBtn").addEventListener("click", () => {
+      const inp = document.getElementById("iscInput");
+      const val = parseFloat(inp.value);
+      if (isFinite(val)) {
+        const flipped = -val;
+        inp.value = flipped;
+        state.pvBox.isc = flipped;
+        updatePvBoxUI();
+        redrawInteractivePlot();
+      }
+    });
+    document.getElementById("optLabelBoxAreas").addEventListener("change", (e) => {
+      state.pvBox.labelAreas = e.target.checked;
       redrawInteractivePlot();
     });
 
@@ -2404,10 +3394,12 @@
     // Responsive resize
     window.addEventListener("resize", () => redrawInteractivePlot());
 
-    // Initialize with Solar Cell sample
-    window.addEventListener("DOMContentLoaded", () => {
-      loadSample("pv_single");
-    });
+    // Initialize from URL class link or default pre-filled Lab Worksheet
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initFromUrlOrDefault);
+    } else {
+      initFromUrlOrDefault();
+    }
   </script>
 </body>
 </html>
