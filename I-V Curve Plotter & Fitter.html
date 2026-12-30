@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I-V Curve Plotter &amp; Fitter — Physics &amp; Engineering Lab Tool</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #c2ccd8;
+      --text: #1e293b;
+      --text-muted: #5b6b7f;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sample-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Layout */
+    .workspace {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .panel-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 11px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    /* Form Controls */
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.77rem;
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 4px 7px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+    }
+
+    /* Series Tabs */
+    .series-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .series-tab {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .series-tab.active {
+      color: var(--primary);
+      background: #fff;
+      border-bottom-color: var(--primary);
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Data Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .data-table-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    table.data-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table input {
+      padding: 5px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    table.data-table input:hover {
+      border-color: var(--border);
+      background: #fff;
+    }
+
+    table.data-table input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .row-idx {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-align: center;
+      width: 28px;
+      user-select: none;
+    }
+
+    /* Checkboxes */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Plot Area */
+    .plot-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    @media (max-width: 640px) {
+      .plot-container {
+        aspect-ratio: 4 / 3;
+        min-height: 290px;
+      }
+    }
+
+    #plotCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tracker HUD */
+    .tracker-section {
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+    }
+
+    .tracker-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .tracker-readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .tracker-readouts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .readout-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .readout-box.highlight {
+      border-color: #bfdbfe;
+      background: var(--primary-soft);
+    }
+
+    .readout-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .readout-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .tracker-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tracker-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .tracker-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Fit Results */
+    .fit-result-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .fit-result-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .fit-result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fit-eq {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 8px;
+    }
+
+    .fit-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .fit-metrics strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-info {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .helper-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">I–V</div>
+      <div>
+        <h1>I-V Curve Plotter &amp; Fitter</h1>
+        <p>Resistor, Diode &amp; Solar Cell Lab Analysis Tool</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="sample-select-wrap">
+        <span>Load Sample:</span>
+        <select id="sampleSelect" style="width: auto; min-width: 195px;">
+          <option value="pv_single">Solar Cell (Illuminated PV)</option>
+          <option value="pv_dual">PV Dark + Illuminated (2 Series)</option>
+          <option value="diode">Diode (Dark Exponential)</option>
+          <option value="resistor">Resistor (Ohmic Linear)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="exportPngBtn">Export PNG (3×)</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- LEFT COLUMN: Data Entry & Plot Controls -->
+    <section class="panel-col">
+
+      <!-- Data & Curve Fit Card -->
+      <div class="card">
+        <div class="series-tabs">
+          <button class="series-tab active" data-tab="0" id="tabBtn0">
+            <span class="color-dot" id="tabDot0"></span>
+            <span id="tabLabel0">Series 1</span>
+          </button>
+          <button class="series-tab" data-tab="1" id="tabBtn1">
+            <span class="color-dot" id="tabDot1"></span>
+            <span id="tabLabel1">Series 2 (Off)</span>
+          </button>
+        </div>
+
+        <div class="card-body">
+          <!-- Series 2 Enable Toggle (shown when Series 2 tab is active) -->
+          <div id="series2ToggleWrap" style="display:none; margin-bottom: 12px; padding: 8px 10px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            <label class="check-label">
+              <input type="checkbox" id="series2Enable" />
+              <span>Enable Series 2 on Plot (e.g., Dark I-V overlay)</span>
+            </label>
+          </div>
+
+          <!-- Series Name & Color -->
+          <div style="display: flex; gap: 10px; align-items: end; margin-bottom: 10px;">
+            <div style="flex: 1;">
+              <label for="seriesNameInput">Series Name</label>
+              <input type="text" id="seriesNameInput" placeholder="e.g., Illuminated PV" />
+            </div>
+            <div>
+              <label for="seriesColorInput">Color</label>
+              <input type="color" id="seriesColorInput" />
+            </div>
+          </div>
+
+          <!-- Fit Model Selector -->
+          <div style="margin-bottom: 12px;">
+            <label for="fitModelSelect">Curve Fit Model</label>
+            <select id="fitModelSelect">
+              <option value="none">None (Data Points Only)</option>
+              <option value="linear">Linear — Resistor (I = m·V + b)</option>
+              <option value="exp_offset">Exponential + Offset — Diode / Ideal PV (I = a·e^(b·V) + c)</option>
+              <option value="pv_shunt">PV Diode + Shunt — Real Solar Cell (I = a·(e^(b·V)−1) + c·V + d)</option>
+              <option value="poly2">Polynomial (Degree 2)</option>
+              <option value="poly3">Polynomial (Degree 3)</option>
+              <option value="poly4">Polynomial (Degree 4)</option>
+              <option value="poly5">Polynomial (Degree 5)</option>
+              <option value="spline">Smooth Cubic Spline (Interpolation)</option>
+            </select>
+          </div>
+
+          <!-- Table Actions -->
+          <div class="table-toolbar">
+            <button class="btn btn-sm btn-primary" id="openPasteBtn">Paste from Excel / CSV</button>
+            <button class="btn btn-sm" id="addRowBtn">+ Add Row</button>
+            <button class="btn btn-sm" id="sortRowsBtn">Sort by V</button>
+            <button class="btn btn-sm" id="clearRowsBtn">Clear</button>
+          </div>
+
+          <!-- Data Table -->
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:28px; text-align:center;">#</th>
+                  <th id="thVoltage">Voltage (V)</th>
+                  <th id="thCurrent">Current (mA)</th>
+                  <th style="width:32px;"></th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody"></tbody>
+            </table>
+          </div>
+          <p class="helper-note">Supports negative V and negative I values seamlessly. Press Enter or Tab to move quickly.</p>
+        </div>
+      </div>
+
+      <!-- Units & Plot Customization Card -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Units &amp; Plot Settings</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div>
+              <label for="vUnitSelect">Voltage Unit</label>
+              <select id="vUnitSelect">
+                <option value="V">V (Volts)</option>
+                <option value="mV">mV (Millivolts)</option>
+              </select>
+            </div>
+            <div>
+              <label for="iUnitSelect">Current Unit</label>
+              <select id="iUnitSelect">
+                <option value="A">A (Amperes)</option>
+                <option value="mA" selected>mA (Milliamperes)</option>
+                <option value="µA">µA (Microamperes)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label for="chartTitleInput">Chart Title</label>
+            <input type="text" id="chartTitleInput" value="Solar Cell I-V Characteristic" />
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="xLabelInput">X-Axis Label</label>
+              <input type="text" id="xLabelInput" value="Voltage (V)" />
+            </div>
+            <div>
+              <label for="yLabelInput">Y-Axis Label</label>
+              <input type="text" id="yLabelInput" value="Current (mA)" />
+            </div>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="check-label"><input type="checkbox" id="optGrid" checked /> Show Grid</label>
+            <label class="check-label"><input type="checkbox" id="optZeroAxes" checked /> Emphasize Zero Axes</label>
+            <label class="check-label"><input type="checkbox" id="optShowEq" checked /> Equation &amp; R² on Plot</label>
+            <label class="check-label"><input type="checkbox" id="optShowLegend" checked /> Show Legend</label>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Interactive Plot, Tracker HUD & Fit Results -->
+    <section class="panel-col">
+
+      <!-- Plot & Tracker Card -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Interactive I-V Graph</span>
+          <span style="font-size: 0.76rem; color: var(--text-muted);">Hover or drag on the graph to trace the fitted curve</span>
+        </div>
+
+        <div class="plot-container" id="plotContainer">
+          <canvas id="plotCanvas"></canvas>
+        </div>
+
+        <!-- Curve Tracker HUD -->
+        <div class="tracker-section">
+          <div class="tracker-top">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size: 0.84rem;">Curve Tracker</strong>
+              <select id="trackSeriesSelect" style="width:auto; padding:4px 8px; font-size:0.78rem;"></select>
+            </div>
+            <span id="trackerHint" style="font-size: 0.76rem; color: var(--text-muted);">
+              Use slider, mouse drag, or ← / → arrow keys to scan for P<sub>max</sub>
+            </span>
+          </div>
+
+          <div class="tracker-readouts">
+            <div class="readout-box">
+              <div class="readout-label">Voltage (V)</div>
+              <div class="readout-val" id="hudV">—</div>
+            </div>
+            <div class="readout-box">
+              <div class="readout-label">Current (I)</div>
+              <div class="readout-val" id="hudI">—</div>
+            </div>
+            <div class="readout-box highlight">
+              <div class="readout-label">Power (V × I)</div>
+              <div class="readout-val" id="hudP">—</div>
+            </div>
+            <div class="readout-box highlight">
+              <div class="readout-label">|Power| (Magnitude)</div>
+              <div class="readout-val" id="hudPAbs">—</div>
+            </div>
+          </div>
+
+          <div class="tracker-slider-row">
+            <button class="btn btn-sm" id="stepLeftBtn" title="Step Left (←)">◀</button>
+            <input type="range" id="trackerSlider" min="0" max="1000" value="500" />
+            <button class="btn btn-sm" id="stepRightBtn" title="Step Right (→)">▶</button>
+          </div>
+
+          <div class="tracker-actions">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-sm" id="pinPointBtn">Pin Point on Graph</button>
+              <button class="btn btn-sm" id="clearPinsBtn">Clear Pins</button>
+            </div>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+              <label class="check-label"><input type="checkbox" id="optPinBox" checked /> Power Area Box</label>
+              <label class="check-label"><input type="checkbox" id="optExportPins" checked /> Include Pins in PNG</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fit Results Card -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Curve Fit Results</span>
+          <span style="font-size: 0.76rem; color: var(--text-muted);">Least-squares fit metrics</span>
+        </div>
+        <div class="card-body" id="fitResultsContainer">
+          <p class="helper-note">Select a curve fit model to view the equation and R² value.</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Quick Paste Modal -->
+  <div class="modal-backdrop" id="pasteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong style="font-size:0.95rem;">Paste Data from Excel / Google Sheets / CSV</strong>
+        <button class="btn btn-sm" id="closePasteBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
+          Paste two columns (<strong>Voltage</strong> and <strong>Current</strong>). Supports tabs, commas, semicolons, spaces, negative numbers, and automatically skips header rows.
+        </p>
+        <textarea id="pasteTextarea" rows="10" placeholder="V&#9;I&#10;-2.0&#9;-0.65&#10;0.0&#9;-0.64&#10;3.0&#9;-0.42&#10;3.46&#9;0.00"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelPasteBtn">Cancel</button>
+        <button class="btn btn-primary" id="applyPasteBtn">Import Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. APPLICATION STATE & SAMPLE DATASETS
+     *************************************************************************/
+    const SAMPLES = {
+      pv_single: {
+        title: "Solar Cell (Illuminated PV) I-V Curve",
+        vUnit: "V",
+        iUnit: "mA",
+        s1: {
+          enabled: true,
+          name: "Illuminated PV",
+          color: "#ea580c",
+          model: "pv_shunt",
+          data: [
+            { v: -2.0, i: -0.652 }, { v: -1.5, i: -0.651 }, { v: -1.0, i: -0.650 },
+            { v: -0.5, i: -0.649 }, { v: 0.0, i: -0.648 },  { v: 0.5, i: -0.647 },
+            { v: 1.0, i: -0.645 },  { v: 1.5, i: -0.642 },  { v: 2.0, i: -0.635 },
+            { v: 2.4, i: -0.618 },  { v: 2.7, i: -0.585 },  { v: 2.9, i: -0.535 },
+            { v: 3.0, i: -0.492 },  { v: 3.1, i: -0.432 },  { v: 3.2, i: -0.350 },
+            { v: 3.3, i: -0.240 },  { v: 3.4, i: -0.098 },  { v: 3.46, i: 0.002 },
+            { v: 3.6, i: 0.285 },   { v: 3.8, i: 0.940 },   { v: 4.0, i: 2.010 },
+            { v: 4.2, i: 3.520 },   { v: 4.4, i: 5.380 }
+          ]
+        },
+        s2: {
+          enabled: false,
+          name: "Dark PV",
+          color: "#0284c7",
+          model: "exp_offset",
+          data: []
+        }
+      },
+      pv_dual: {
+        title: "6-Cell PV Module: Dark vs. Illuminated",
+        vUnit: "V",
+        iUnit: "mA",
+        s1: {
+          enabled: true,
+          name: "Illuminated PV",
+          color: "#ea580c",
+          model: "pv_shunt",
+          data: [
+            { v: -2.0, i: -0.652 }, { v: -1.5, i: -0.651 }, { v: -1.0, i: -0.650 },
+            { v: -0.5, i: -0.649 }, { v: 0.0, i: -0.648 },  { v: 0.5, i: -0.647 },
+            { v: 1.0, i: -0.645 },  { v: 1.5, i: -0.642 },  { v: 2.0, i: -0.635 },
+            { v: 2.4, i: -0.618 },  { v: 2.8, i: -0.562 },  { v: 3.0, i: -0.492 },
+            { v: 3.2, i: -0.350 },  { v: 3.4, i: -0.098 },  { v: 3.6, i: 0.285 },
+            { v: 3.8, i: 0.940 },   { v: 4.0, i: 2.010 },   { v: 4.2, i: 3.520 },
+            { v: 4.4, i: 5.380 }
+          ]
+        },
+        s2: {
+          enabled: true,
+          name: "Dark PV",
+          color: "#0284c7",
+          model: "exp_offset",
+          data: [
+            { v: -2.0, i: -0.002 }, { v: -1.5, i: -0.001 }, { v: -1.0, i: -0.001 },
+            { v: -0.5, i: 0.000 },  { v: 0.0, i: 0.000 },   { v: 0.5, i: 0.001 },
+            { v: 1.0, i: 0.003 },   { v: 1.5, i: 0.008 },   { v: 2.0, i: 0.022 },
+            { v: 2.4, i: 0.055 },   { v: 2.8, i: 0.130 },   { v: 3.0, i: 0.205 },
+            { v: 3.2, i: 0.340 },   { v: 3.4, i: 0.560 },   { v: 3.6, i: 0.930 },
+            { v: 3.8, i: 1.540 },   { v: 4.0, i: 2.520 },   { v: 4.2, i: 3.920 },
+            { v: 4.4, i: 5.680 }
+          ]
+        }
+      },
+      diode: {
+        title: "Silicon Diode I-V Characteristic (Dark)",
+        vUnit: "V",
+        iUnit: "mA",
+        s1: {
+          enabled: true,
+          name: "1N4148 Diode",
+          color: "#2563eb",
+          model: "exp_offset",
+          data: [
+            { v: -1.0, i: 0.000 }, { v: -0.5, i: 0.000 }, { v: 0.0, i: 0.000 },
+            { v: 0.20, i: 0.001 }, { v: 0.35, i: 0.005 }, { v: 0.45, i: 0.028 },
+            { v: 0.50, i: 0.075 }, { v: 0.55, i: 0.210 }, { v: 0.60, i: 0.580 },
+            { v: 0.65, i: 1.550 }, { v: 0.70, i: 4.100 }, { v: 0.74, i: 8.650 },
+            { v: 0.78, i: 17.80 }
+          ]
+        },
+        s2: { enabled: false, name: "Series 2", color: "#ea580c", model: "none", data: [] }
+      },
+      resistor: {
+        title: "Ohmic Resistor I-V Measurement (1.0 kΩ)",
+        vUnit: "V",
+        iUnit: "mA",
+        s1: {
+          enabled: true,
+          name: "Resistor (1 kΩ)",
+          color: "#059669",
+          model: "linear",
+          data: [
+            { v: -5.0, i: -5.02 }, { v: -4.0, i: -3.98 }, { v: -3.0, i: -3.01 },
+            { v: -2.0, i: -1.97 }, { v: -1.0, i: -1.02 }, { v: 0.0, i: 0.01 },
+            { v: 1.0, i: 0.99 },   { v: 2.0, i: 2.03 },   { v: 3.0, i: 2.98 },
+            { v: 4.0, i: 4.02 },   { v: 5.0, i: 4.97 }
+          ]
+        },
+        s2: { enabled: false, name: "Series 2", color: "#2563eb", model: "none", data: [] }
+      }
+    };
+
+    const state = {
+      activeTab: 0,
+      vUnit: "V",
+      iUnit: "mA",
+      chartTitle: "",
+      xLabel: "Voltage (V)",
+      yLabel: "Current (mA)",
+      customXLabel: false,
+      customYLabel: false,
+      options: {
+        grid: true,
+        zeroAxes: true,
+        showEq: true,
+        showLegend: true,
+        pinBox: true,
+        exportPins: true
+      },
+      series: [
+        { enabled: true, name: "Illuminated PV", color: "#ea580c", model: "pv_shunt", data: [] },
+        { enabled: false, name: "Dark PV", color: "#0284c7", model: "exp_offset", data: [] }
+      ],
+      fits: [null, null],
+      tracker: {
+        seriesIdx: 0,
+        v: null,
+        dragging: false
+      },
+      pins: [] // { seriesIdx, v, i, color, label }
+    };
+
+    // Cached plot bounds for mouse-to-data mapping
+    let lastPlotGeometry = null;
+
+    /*************************************************************************
+     * 2. UNIT & FORMATTING HELPERS
+     *************************************************************************/
+    function getPowerUnit(vUnit, iUnit) {
+      const key = `${vUnit}_${iUnit}`;
+      const map = {
+        "V_A": "W",
+        "V_mA": "mW",
+        "V_µA": "µW",
+        "mV_A": "mW",
+        "mV_mA": "µW",
+        "mV_µA": "nW"
+      };
+      return map[key] || "W";
+    }
+
+    function formatResistanceFromSlope(slope, vUnit, iUnit) {
+      if (!isFinite(slope) || Math.abs(slope) < 1e-15) return "∞ Ω";
+      // Convert slope (iUnit / vUnit) into A/V (Siemens)
+      const vScale = vUnit === "mV" ? 1e-3 : 1;
+      const iScale = iUnit === "µA" ? 1e-6 : (iUnit === "mA" ? 1e-3 : 1);
+      const conductanceS = slope * (iScale / vScale);
+      const rOhms = 1 / conductanceS;
+      const absR = Math.abs(rOhms);
+      if (absR >= 1e6) return `${(rOhms / 1e6).toPrecision(4)} MΩ`;
+      if (absR >= 1e3) return `${(rOhms / 1e3).toPrecision(4)} kΩ`;
+      if (absR >= 1) return `${rOhms.toPrecision(4)} Ω`;
+      return `${(rOhms * 1e3).toPrecision(4)} mΩ`;
+    }
+
+    function fmtNum(val, sig = 4) {
+      if (!isFinite(val)) return "0";
+      if (val === 0) return "0";
+      const abs = Math.abs(val);
+      if (abs >= 1e4 || abs < 1e-3) {
+        return val.toExponential(sig - 1);
+      }
+      return Number(val.toPrecision(sig)).toString();
+    }
+
+    function fmtSigned(val, sig = 4) {
+      const s = fmtNum(Math.abs(val), sig);
+      return val < 0 ? `− ${s}` : `+ ${s}`;
+    }
+
+    function fmtTick(val) {
+      if (Math.abs(val) < 1e-12) return "0";
+      const abs = Math.abs(val);
+      if (abs >= 1e5 || abs < 1e-3) return val.toExponential(1);
+      return parseFloat(val.toPrecision(4)).toString();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /*************************************************************************
+     * 3. NUMERICALLY STABLE CURVE FITTING ENGINE
+     *************************************************************************/
+
+    // Gaussian elimination with partial pivoting for Ax = b (n x n)
+    function solveLinearSystem(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        let maxVal = Math.abs(M[col][col]);
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > maxVal) {
+            maxVal = Math.abs(M[r][col]);
+            maxRow = r;
+          }
+        }
+        if (maxVal < 1e-18) return null;
+        if (maxRow !== col) {
+          const tmp = M[col]; M[col] = M[maxRow]; M[maxRow] = tmp;
+        }
+        const pivot = M[col][col];
+        for (let r = col + 1; r < n; r++) {
+          const factor = M[r][col] / pivot;
+          for (let c = col; c <= n; c++) {
+            M[r][c] -= factor * M[col][c];
+          }
+        }
+      }
+      const x = new Array(n).fill(0);
+      for (let r = n - 1; r >= 0; r--) {
+        let sum = M[r][n];
+        for (let c = r + 1; c < n; c++) sum -= M[r][c] * x[c];
+        x[r] = sum / M[r][r];
+        if (!isFinite(x[r])) return null;
+      }
+      return x;
+    }
+
+    function computeMetrics(pts, evalFn) {
+      const n = pts.length;
+      let meanY = 0;
+      for (let i = 0; i < n; i++) meanY += pts[i].i;
+      meanY /= n;
+      let ssRes = 0, ssTot = 0;
+      for (let i = 0; i < n; i++) {
+        const yHat = evalFn(pts[i].v);
+        const err = pts[i].i - yHat;
+        ssRes += err * err;
+        const d = pts[i].i - meanY;
+        ssTot += d * d;
+      }
+      const r2 = ssTot > 1e-24 ? 1 - ssRes / ssTot : (ssRes < 1e-24 ? 1 : 0);
+      const rmse = Math.sqrt(ssRes / n);
+      return { r2, rmse, ssRes };
+    }
+
+    // 3A. Linear Fit: I = m*V + b
+    function fitLinear(pts) {
+      if (pts.length < 2) return { error: "Linear fit requires at least 2 points." };
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      const n = pts.length;
+      for (const p of pts) {
+        sx += p.v; sy += p.i; sxx += p.v * p.v; sxy += p.v * p.i;
+      }
+      const denom = n * sxx - sx * sx;
+      if (Math.abs(denom) < 1e-18) return { error: "Voltage values must not all be identical." };
+      const m = (n * sxy - sx * sy) / denom;
+      const b = (sy - m * sx) / n;
+      const evalFn = (v) => m * v + b;
+      const { r2, rmse } = computeMetrics(pts, evalFn);
+      const eq = `I = ${fmtNum(m)}·V ${fmtSigned(b)}`;
+      return { model: "linear", eval: evalFn, eq, r2, rmse, params: { m, b } };
+    }
+
+    // Golden Section Search helper to minimize f(x) on [lo, hi]
+    function goldenSectionMin(fn, lo, hi, iters = 45) {
+      const phi = (Math.sqrt(5) - 1) / 2;
+      let a = lo, b = hi;
+      let c = b - phi * (b - a);
+      let d = a + phi * (b - a);
+      let fc = fn(c), fd = fn(d);
+      for (let i = 0; i < iters; i++) {
+        if (fc < fd) {
+          b = d; d = c; fd = fc;
+          c = b - phi * (b - a);
+          fc = fn(c);
+        } else {
+          a = c; c = d; fc = fd;
+          d = a + phi * (b - a);
+          fd = fn(d);
+        }
+      }
+      return fc < fd ? c : d;
+    }
+
+    // 3B. Exponential + Offset via Variable Projection: I = a*e^(b*V) + c
+    function fitExpOffset(pts) {
+      if (pts.length < 3) return { error: "Exponential + Offset fit requires at least 3 points." };
+      const vs = pts.map(p => p.v);
+      const vMin = Math.min(...vs), vMax = Math.max(...vs);
+      const span = vMax - vMin;
+      if (span < 1e-12) return { error: "Voltage values must span a non-zero range." };
+
+      // Solve linear subproblem for given b using shifted u = V - vRef so exp(b*u) in (0, 1]
+      function evalB(b) {
+        const vRef = b >= 0 ? vMax : vMin;
+        let s1 = 0, sg = 0, sgg = 0, sy = 0, sgy = 0;
+        const n = pts.length;
+        for (let k = 0; k < n; k++) {
+          const g = Math.exp(b * (pts[k].v - vRef));
+          const y = pts[k].i;
+          s1 += 1; sg += g; sgg += g * g; sy += y; sgy += g * y;
+        }
+        const sol = solveLinearSystem([[sgg, sg], [sg, s1]], [sgy, sy]);
+        if (!sol) return { sse: Infinity };
+        const [aTilde, c] = sol;
+        let sse = 0;
+        for (let k = 0; k < n; k++) {
+          const pred = aTilde * Math.exp(b * (pts[k].v - vRef)) + c;
+          const e = pts[k].i - pred;
+          sse += e * e;
+        }
+        return { sse, aTilde, c, vRef, b };
+      }
+
+      // Multi-scale grid search over positive and negative b
+      const maxB = 45 / span;
+      const minB = 0.05 / span;
+      const candidates = [];
+      const steps = 60;
+      for (let i = 0; i <= steps; i++) {
+        const val = minB * Math.pow(maxB / minB, i / steps);
+        candidates.push(val);
+        candidates.push(-val);
+      }
+      candidates.sort((x, y) => x - y);
+
+      let bestIdx = 0;
+      let bestRes = { sse: Infinity };
+      for (let i = 0; i < candidates.length; i++) {
+        const res = evalB(candidates[i]);
+        if (res.sse < bestRes.sse) {
+          bestRes = res;
+          bestIdx = i;
+        }
+      }
+
+      // Refine around best candidate with Golden Section Search
+      const lo = bestIdx > 0 ? candidates[bestIdx - 1] : candidates[0];
+      const hi = bestIdx < candidates.length - 1 ? candidates[bestIdx + 1] : candidates[candidates.length - 1];
+      const refinedB = goldenSectionMin((b) => evalB(b).sse, lo, hi, 48);
+      const finalRes = evalB(refinedB);
+      if (!isFinite(finalRes.sse)) return { error: "Could not converge Exponential + Offset fit." };
+
+      const { aTilde, c, vRef, b } = finalRes;
+      const evalFn = (v) => aTilde * Math.exp(b * (v - vRef)) + c;
+      const { r2, rmse } = computeMetrics(pts, evalFn);
+
+      // True unshifted coefficient a = aTilde * exp(-b * vRef)
+      const aTrue = aTilde * Math.exp(-b * vRef);
+      const eq = isFinite(aTrue) && aTrue !== 0
+        ? `I = ${fmtNum(aTrue)}·e^(${fmtNum(b)}·V) ${fmtSigned(c)}`
+        : `I = ${fmtNum(aTilde)}·e^(${fmtNum(b)}·(V ${fmtSigned(-vRef)})) ${fmtSigned(c)}`;
+
+      return { model: "exp_offset", eval: evalFn, eq, r2, rmse, params: { a: aTrue, b, c } };
+    }
+
+    // 3C. PV Diode + Shunt via Variable Projection: I = a*(e^(b*V) - 1) + c*V + d
+    function fitPvShunt(pts) {
+      if (pts.length < 4) return { error: "PV Diode + Shunt fit requires at least 4 points." };
+      const vs = pts.map(p => p.v);
+      const vMin = Math.min(...vs), vMax = Math.max(...vs);
+      const span = vMax - vMin;
+      if (span < 1e-12) return { error: "Voltage values must span a non-zero range." };
+
+      function evalB(b) {
+        const vRef = b >= 0 ? vMax : vMin;
+        let sgg = 0, sgv = 0, sg = 0, svv = 0, sv = 0, s1 = pts.length;
+        let sgy = 0, svy = 0, sy = 0;
+        for (let k = 0; k < pts.length; k++) {
+          const v = pts[k].v;
+          const y = pts[k].i;
+          const g = Math.exp(b * (v - vRef));
+          sgg += g * g; sgv += g * v; sg += g;
+          svv += v * v; sv += v;
+          sgy += g * y; svy += v * y; sy += y;
+        }
+        const A = [
+          [sgg, sgv, sg],
+          [sgv, svv, sv],
+          [sg,  sv,  s1]
+        ];
+        const sol = solveLinearSystem(A, [sgy, svy, sy]);
+        if (!sol) return { sse: Infinity };
+        const [aTilde, c, dTilde] = sol;
+        let sse = 0;
+        for (let k = 0; k < pts.length; k++) {
+          const v = pts[k].v;
+          const pred = aTilde * Math.exp(b * (v - vRef)) + c * v + dTilde;
+          const e = pts[k].i - pred;
+          sse += e * e;
+        }
+        return { sse, aTilde, c, dTilde, vRef, b };
+      }
+
+      const maxB = 45 / span;
+      const minB = 0.08 / span;
+      const candidates = [];
+      const steps = 60;
+      for (let i = 0; i <= steps; i++) {
+        const val = minB * Math.pow(maxB / minB, i / steps);
+        candidates.push(val);
+        candidates.push(-val);
+      }
+      candidates.sort((x, y) => x - y);
+
+      let bestIdx = 0;
+      let bestRes = { sse: Infinity };
+      for (let i = 0; i < candidates.length; i++) {
+        const res = evalB(candidates[i]);
+        if (res.sse < bestRes.sse) {
+          bestRes = res;
+          bestIdx = i;
+        }
+      }
+
+      const lo = bestIdx > 0 ? candidates[bestIdx - 1] : candidates[0];
+      const hi = bestIdx < candidates.length - 1 ? candidates[bestIdx + 1] : candidates[candidates.length - 1];
+      const refinedB = goldenSectionMin((b) => evalB(b).sse, lo, hi, 48);
+      const finalRes = evalB(refinedB);
+      if (!isFinite(finalRes.sse)) return { error: "Could not converge PV Diode + Shunt fit." };
+
+      const { aTilde, c, dTilde, vRef, b } = finalRes;
+      const evalFn = (v) => aTilde * Math.exp(b * (v - vRef)) + c * v + dTilde;
+      const { r2, rmse } = computeMetrics(pts, evalFn);
+
+      // Re-express in I = a*(e^(b*V) - 1) + c*V + d where d = dTilde + a
+      const aTrue = aTilde * Math.exp(-b * vRef);
+      const dTrue = dTilde + (isFinite(aTrue) ? aTrue : 0);
+      const eq = isFinite(aTrue) && aTrue !== 0
+        ? `I = ${fmtNum(aTrue)}·(e^(${fmtNum(b)}·V) − 1) ${fmtSigned(c)}·V ${fmtSigned(dTrue)}`
+        : `I = ${fmtNum(aTilde)}·e^(${fmtNum(b)}·(V ${fmtSigned(-vRef)})) ${fmtSigned(c)}·V ${fmtSigned(dTilde)}`;
+
+      return { model: "pv_shunt", eval: evalFn, eq, r2, rmse, params: { a: aTrue, b, c, d: dTrue } };
+    }
+
+    // 3D. Polynomial Fit (degree 2..5) with centered/scaled X
+    function fitPolynomial(pts, deg) {
+      if (pts.length < deg + 1) return { error: `Degree ${deg} polynomial requires at least ${deg + 1} points.` };
+      const vs = pts.map(p => p.v);
+      const vMin = Math.min(...vs), vMax = Math.max(...vs);
+      const vMid = 0.5 * (vMin + vMax);
+      const vHalf = Math.max(0.5 * (vMax - vMin), 1e-9);
+      const m = deg + 1;
+
+      const A = Array.from({ length: m }, () => new Array(m).fill(0));
+      const B = new Array(m).fill(0);
+      for (const p of pts) {
+        const z = (p.v - vMid) / vHalf;
+        const pows = new Array(2 * deg + 1);
+        pows[0] = 1;
+        for (let k = 1; k <= 2 * deg; k++) pows[k] = pows[k - 1] * z;
+        for (let r = 0; r < m; r++) {
+          B[r] += p.i * pows[r];
+          for (let c = 0; c < m; c++) A[r][c] += pows[r + c];
+        }
+      }
+      const coeffsZ = solveLinearSystem(A, B);
+      if (!coeffsZ) return { error: "Polynomial matrix is singular (check for duplicate V values)." };
+
+      const evalFn = (v) => {
+        const z = (v - vMid) / vHalf;
+        let res = 0;
+        for (let k = deg; k >= 0; k--) res = res * z + coeffsZ[k];
+        return res;
+      };
+
+      // Convert scaled polynomial back to standard V basis for equation display
+      const coeffsV = new Array(m).fill(0);
+      // Binomial expansion of ((V - vMid)/vHalf)^k
+      for (let k = 0; k <= deg; k++) {
+        const ck = coeffsZ[k] / Math.pow(vHalf, k);
+        let binom = 1;
+        for (let j = 0; j <= k; j++) {
+          if (j > 0) binom = binom * (k - j + 1) / j;
+          coeffsV[j] += ck * binom * Math.pow(-vMid, k - j);
+        }
+      }
+
+      const terms = [];
+      for (let k = deg; k >= 0; k--) {
+        const c = coeffsV[k];
+        if (Math.abs(c) < 1e-15 && k > 0) continue;
+        const vPart = k === 0 ? "" : (k === 1 ? "·V" : `·V^${k}`);
+        if (terms.length === 0) {
+          terms.push(`${fmtNum(c)}${vPart}`);
+        } else {
+          terms.push(`${fmtSigned(c)}${vPart}`);
+        }
+      }
+      const eq = `I = ${terms.join(" ") || "0"}`;
+      const { r2, rmse } = computeMetrics(pts, evalFn);
+      return { model: `poly${deg}`, eval: evalFn, eq, r2, rmse };
+    }
+
+    // 3E. Natural Cubic Spline Interpolation
+    function fitCubicSpline(pts) {
+      if (pts.length < 3) return { error: "Cubic spline requires at least 3 points." };
+      // Sort and average duplicate V
+      const sorted = [...pts].sort((a, b) => a.v - b.v);
+      const uniq = [];
+      for (const p of sorted) {
+        if (uniq.length && Math.abs(p.v - uniq[uniq.length - 1].v) < 1e-12) {
+          const prev = uniq[uniq.length - 1];
+          prev.i = (prev.i * prev.count + p.i) / (prev.count + 1);
+          prev.count++;
+        } else {
+          uniq.push({ v: p.v, i: p.i, count: 1 });
+        }
+      }
+      const n = uniq.length;
+      if (n < 3) return { error: "Cubic spline requires at least 3 distinct V values." };
+
+      const x = uniq.map(p => p.v);
+      const y = uniq.map(p => p.i);
+      const h = new Array(n - 1);
+      for (let i = 0; i < n - 1; i++) h[i] = x[i + 1] - x[i];
+
+      const alpha = new Array(n).fill(0);
+      for (let i = 1; i < n - 1; i++) {
+        alpha[i] = (3 / h[i]) * (y[i + 1] - y[i]) - (3 / h[i - 1]) * (y[i] - y[i - 1]);
+      }
+
+      const l = new Array(n).fill(1);
+      const mu = new Array(n).fill(0);
+      const z = new Array(n).fill(0);
+      for (let i = 1; i < n - 1; i++) {
+        l[i] = 2 * (x[i + 1] - x[i - 1]) - h[i - 1] * mu[i - 1];
+        mu[i] = h[i] / l[i];
+        z[i] = (alpha[i] - h[i - 1] * z[i - 1]) / l[i];
+      }
+
+      const c = new Array(n).fill(0);
+      const b = new Array(n - 1).fill(0);
+      const d = new Array(n - 1).fill(0);
+      for (let j = n - 2; j >= 0; j--) {
+        c[j] = z[j] - mu[j] * c[j + 1];
+        b[j] = (y[j + 1] - y[j]) / h[j] - h[j] * (c[j + 1] + 2 * c[j]) / 3;
+        d[j] = (c[j + 1] - c[j]) / (3 * h[j]);
+      }
+
+      const evalFn = (v) => {
+        let idx = 0;
+        if (v <= x[0]) idx = 0;
+        else if (v >= x[n - 1]) idx = n - 2;
+        else {
+          let lo = 0, hi = n - 2;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (v >= x[mid] && v <= x[mid + 1]) { idx = mid; break; }
+            if (v < x[mid]) hi = mid - 1; else lo = mid + 1;
+          }
+        }
+        const dx = v - x[idx];
+        return y[idx] + b[idx] * dx + c[idx] * dx * dx + d[idx] * dx * dx * dx;
+      };
+
+      return {
+        model: "spline",
+        eval: evalFn,
+        eq: `Natural Cubic Spline (${n} knots)`,
+        r2: 1,
+        rmse: 0
+      };
+    }
+
+    function computeFitForSeries(series) {
+      if (!series.enabled || series.model === "none") return null;
+      const pts = series.data.filter(p => isFinite(p.v) && isFinite(p.i));
+      if (pts.length === 0) return { error: "No valid data points entered." };
+      switch (series.model) {
+        case "linear": return fitLinear(pts);
+        case "exp_offset": return fitExpOffset(pts);
+        case "pv_shunt": return fitPvShunt(pts);
+        case "poly2": return fitPolynomial(pts, 2);
+        case "poly3": return fitPolynomial(pts, 3);
+        case "poly4": return fitPolynomial(pts, 4);
+        case "poly5": return fitPolynomial(pts, 5);
+        case "spline": return fitCubicSpline(pts);
+        default: return null;
+      }
+    }
+
+    /*************************************************************************
+     * 4. CANVAS RENDERING (INTERACTIVE & 3× HIGH-RES PNG EXPORT)
+     *************************************************************************/
+    function niceStep(range, targetTicks = 6) {
+      if (range <= 0 || !isFinite(range)) return 1;
+      const rough = range / targetTicks;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+      const norm = rough / pow10;
+      let step;
+      if (norm < 1.5) step = 1;
+      else if (norm < 3) step = 2;
+      else if (norm < 7) step = 5;
+      else step = 10;
+      return step * pow10;
+    }
+
+    function computePlotBounds() {
+      let minV = Infinity, maxV = -Infinity, minI = Infinity, maxI = -Infinity;
+      state.series.forEach((s, idx) => {
+        if (!s.enabled) return;
+        for (const p of s.data) {
+          if (isFinite(p.v) && isFinite(p.i)) {
+            if (p.v < minV) minV = p.v;
+            if (p.v > maxV) maxV = p.v;
+            if (p.i < minI) minI = p.i;
+            if (p.i > maxI) maxI = p.i;
+          }
+        }
+        const fit = state.fits[idx];
+        if (fit && fit.eval && s.data.length >= 2) {
+          const svs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+          const sMin = Math.min(...svs), sMax = Math.max(...svs);
+          for (let k = 0; k <= 120; k++) {
+            const v = sMin + (sMax - sMin) * (k / 120);
+            const y = fit.eval(v);
+            if (isFinite(y)) {
+              if (y < minI) minI = y;
+              if (y > maxI) maxI = y;
+            }
+          }
+        }
+      });
+
+      if (!isFinite(minV)) { minV = -1; maxV = 5; minI = -1; maxI = 5; }
+      if (minV === maxV) { minV -= 1; maxV += 1; }
+      if (minI === maxI) { minI -= 1; maxI += 1; }
+
+      const padV = (maxV - minV) * 0.08;
+      const padI = (maxI - minI) * 0.10;
+      minV -= padV; maxV += padV;
+      minI -= padI; maxI += padI;
+
+      const stepV = niceStep(maxV - minV, 7);
+      const stepI = niceStep(maxI - minI, 6);
+      minV = Math.floor(minV / stepV) * stepV;
+      maxV = Math.ceil(maxV / stepV) * stepV;
+      minI = Math.floor(minI / stepI) * stepI;
+      maxI = Math.ceil(maxI / stepI) * stepI;
+
+      return { minV, maxV, minI, maxI, stepV, stepI };
+    }
+
+    function renderPlotToCanvas(canvas, width, height, scale = 1, isExport = false) {
+      const ctx = canvas.getContext("2d");
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // Pure white background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      const pad = {
+        top: state.chartTitle.trim() ? 48 : 22,
+        right: 26,
+        bottom: 52,
+        left: 70
+      };
+      const pw = Math.max(80, width - pad.left - pad.right);
+      const ph = Math.max(80, height - pad.top - pad.bottom);
+
+      const bounds = computePlotBounds();
+      const mapX = (v) => pad.left + ((v - bounds.minV) / (bounds.maxV - bounds.minV)) * pw;
+      const mapY = (i) => pad.top + ph - ((i - bounds.minI) / (bounds.maxI - bounds.minI)) * ph;
+
+      if (!isExport) {
+        lastPlotGeometry = { pad, pw, ph, bounds, mapX, mapY, width, height };
+      }
+
+      // Title
+      if (state.chartTitle.trim()) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.chartTitle.trim(), pad.left + pw / 2, 24);
+      }
+
+      // Plot frame background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pad.left, pad.top, pw, ph);
+
+      // Grid lines & Ticks
+      ctx.font = "11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      const xTicks = [];
+      for (let v = bounds.minV; v <= bounds.maxV + bounds.stepV * 0.001; v += bounds.stepV) {
+        xTicks.push(Math.abs(v) < bounds.stepV * 1e-6 ? 0 : v);
+      }
+      const yTicks = [];
+      for (let y = bounds.minI; y <= bounds.maxI + bounds.stepI * 0.001; y += bounds.stepI) {
+        yTicks.push(Math.abs(y) < bounds.stepI * 1e-6 ? 0 : y);
+      }
+
+      if (state.options.grid) {
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        for (const v of xTicks) {
+          const x = mapX(v);
+          ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ph); ctx.stroke();
+        }
+        for (const y of yTicks) {
+          const py = mapY(y);
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+        }
+      }
+
+      // Emphasized Zero Axes (V=0, I=0)
+      if (state.options.zeroAxes) {
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.6;
+        if (bounds.minV <= 0 && bounds.maxV >= 0) {
+          const x0 = mapX(0);
+          ctx.beginPath(); ctx.moveTo(x0, pad.top); ctx.lineTo(x0, pad.top + ph); ctx.stroke();
+        }
+        if (bounds.minI <= 0 && bounds.maxI >= 0) {
+          const y0 = mapY(0);
+          ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(pad.left + pw, y0); ctx.stroke();
+        }
+      }
+
+      // Plot border
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, pw, ph);
+
+      // Tick labels
+      ctx.fillStyle = "#334155";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (const v of xTicks) {
+        const x = mapX(v);
+        ctx.beginPath(); ctx.moveTo(x, pad.top + ph); ctx.lineTo(x, pad.top + ph + 5); ctx.stroke();
+        ctx.fillText(fmtTick(v), x, pad.top + ph + 8);
+      }
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const y of yTicks) {
+        const py = mapY(y);
+        ctx.beginPath(); ctx.moveTo(pad.left - 5, py); ctx.lineTo(pad.left, py); ctx.stroke();
+        ctx.fillText(fmtTick(y), pad.left - 8, py);
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(state.xLabel, pad.left + pw / 2, height - 8);
+
+      ctx.save();
+      ctx.translate(18, pad.top + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(state.yLabel, 0, 0);
+      ctx.restore();
+
+      // Clip to plot area for curves, points, and pins
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, pw, ph);
+      ctx.clip();
+
+      // Draw fitted curves
+      state.series.forEach((s, idx) => {
+        if (!s.enabled) return;
+        const fit = state.fits[idx];
+        if (!fit || !fit.eval || s.data.length < 2) return;
+        const vs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+        const sMin = Math.min(...vs), sMax = Math.max(...vs);
+        const steps = 320;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        let started = false;
+        for (let k = 0; k <= steps; k++) {
+          const v = sMin + (sMax - sMin) * (k / steps);
+          const y = fit.eval(v);
+          if (!isFinite(y)) { started = false; continue; }
+          const px = mapX(v), py = mapY(y);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+
+      // Draw data points
+      state.series.forEach((s) => {
+        if (!s.enabled) return;
+        for (const p of s.data) {
+          if (!isFinite(p.v) || !isFinite(p.i)) continue;
+          const px = mapX(p.v), py = mapY(p.i);
+          ctx.beginPath();
+          ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+      });
+
+      // Draw Pinned Points (if enabled for export or interactive)
+      if (!isExport || state.options.exportPins) {
+        const pUnit = getPowerUnit(state.vUnit, state.iUnit);
+        for (const pin of state.pins) {
+          const px = mapX(pin.v), py = mapY(pin.i);
+          if (state.options.pinBox && bounds.minV <= 0 && bounds.maxV >= 0 && bounds.minI <= 0 && bounds.maxI >= 0) {
+            const x0 = mapX(0), y0 = mapY(0);
+            ctx.save();
+            ctx.fillStyle = "rgba(37, 99, 235, 0.08)";
+            ctx.fillRect(Math.min(x0, px), Math.min(y0, py), Math.abs(px - x0), Math.abs(py - y0));
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(Math.min(x0, px), Math.min(y0, py), Math.abs(px - x0), Math.abs(py - y0));
+            ctx.restore();
+          }
+          // Pin dot
+          ctx.beginPath();
+          ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          // Pin label
+          const pVal = pin.v * pin.i;
+          const lbl = `(${fmtNum(pin.v, 3)} ${state.vUnit}, ${fmtNum(pin.i, 3)} ${state.iUnit}) |P|=${fmtNum(Math.abs(pVal), 3)} ${pUnit}`;
+          ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          const tw = ctx.measureText(lbl).width + 10;
+          let lx = px + 8;
+          if (lx + tw > pad.left + pw - 4) lx = px - tw - 8;
+          let ly = py - 24;
+          if (ly < pad.top + 4) ly = py + 10;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          ctx.fillRect(lx, ly, tw, 18);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(lbl, lx + 5, ly + 9);
+        }
+      }
+
+      // Draw Interactive Tracker Crosshair (not included in PNG export)
+      if (!isExport && state.tracker.v !== null) {
+        const tIdx = state.tracker.seriesIdx;
+        const fit = state.fits[tIdx];
+        if (state.series[tIdx].enabled && fit && fit.eval) {
+          const tv = state.tracker.v;
+          const ti = fit.eval(tv);
+          if (isFinite(ti)) {
+            const px = mapX(tv), py = mapY(ti);
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#2563eb";
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore(); // end clip
+
+      // Legend & Equation Overlay Box (top-left inside plot)
+      let overlayY = pad.top + 10;
+      const overlayX = pad.left + 12;
+
+      if (state.options.showLegend) {
+        const activeSeries = state.series.filter(s => s.enabled);
+        if (activeSeries.length > 0) {
+          ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+          let maxW = 0;
+          activeSeries.forEach(s => {
+            maxW = Math.max(maxW, ctx.measureText(s.name).width + 26);
+          });
+          const boxH = activeSeries.length * 19 + 10;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.fillRect(overlayX, overlayY, maxW + 10, boxH);
+          ctx.strokeRect(overlayX, overlayY, maxW + 10, boxH);
+
+          activeSeries.forEach((s, i) => {
+            const cy = overlayY + 14 + i * 19;
+            ctx.fillStyle = s.color;
+            ctx.beginPath(); ctx.arc(overlayX + 12, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#1e293b";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(s.name, overlayX + 23, cy);
+          });
+          overlayY += boxH + 8;
+        }
+      }
+
+      if (state.options.showEq) {
+        const eqLines = [];
+        state.series.forEach((s, idx) => {
+          const fit = state.fits[idx];
+          if (s.enabled && fit && !fit.error) {
+            const r2Str = fit.model === "spline" ? "Spline" : `R² = ${fit.r2.toFixed(5)}`;
+            eqLines.push({ color: s.color, text: `${s.name}: ${fit.eq}  (${r2Str})` });
+          }
+        });
+        if (eqLines.length > 0) {
+          ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+          let maxW = 0;
+          eqLines.forEach(l => { maxW = Math.max(maxW, ctx.measureText(l.text).width + 18); });
+          const boxW = Math.min(maxW + 12, pw - 24);
+          const boxH = eqLines.length * 18 + 10;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.93)";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.fillRect(overlayX, overlayY, boxW, boxH);
+          ctx.strokeRect(overlayX, overlayY, boxW, boxH);
+
+          eqLines.forEach((l, i) => {
+            const cy = overlayY + 14 + i * 18;
+            ctx.fillStyle = l.color;
+            ctx.fillRect(overlayX + 7, cy - 4, 4, 8);
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(l.text, overlayX + 16, cy, boxW - 22);
+          });
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function redrawInteractivePlot() {
+      const container = document.getElementById("plotContainer");
+      const canvas = document.getElementById("plotCanvas");
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      renderPlotToCanvas(canvas, rect.width, rect.height, dpr, false);
+    }
+
+    /*************************************************************************
+     * 5. UI SYNCHRONIZATION & UPDATES
+     *************************************************************************/
+    function updateAll() {
+      // Recompute fits
+      state.fits[0] = computeFitForSeries(state.series[0]);
+      state.fits[1] = computeFitForSeries(state.series[1]);
+
+      updateTabsUI();
+      updateFitResultsUI();
+      updateTrackerAvailability();
+      updateTrackerHUD();
+      redrawInteractivePlot();
+    }
+
+    function updateTabsUI() {
+      document.getElementById("tabDot0").style.background = state.series[0].color;
+      document.getElementById("tabLabel0").textContent = state.series[0].name || "Series 1";
+      document.getElementById("tabDot1").style.background = state.series[1].color;
+      document.getElementById("tabLabel1").textContent = state.series[1].enabled
+        ? (state.series[1].name || "Series 2")
+        : `${state.series[1].name || "Series 2"} (Off)`;
+    }
+
+    function renderActiveSeriesControls() {
+      const s = state.series[state.activeTab];
+      document.getElementById("series2ToggleWrap").style.display = state.activeTab === 1 ? "block" : "none";
+      document.getElementById("series2Enable").checked = state.series[1].enabled;
+      document.getElementById("seriesNameInput").value = s.name;
+      document.getElementById("seriesColorInput").value = s.color;
+      document.getElementById("fitModelSelect").value = s.model;
+      document.getElementById("thVoltage").textContent = `Voltage (${state.vUnit})`;
+      document.getElementById("thCurrent").textContent = `Current (${state.iUnit})`;
+      renderDataTable();
+    }
+
+    function renderDataTable() {
+      const s = state.series[state.activeTab];
+      const tbody = document.getElementById("dataTableBody");
+      tbody.innerHTML = "";
+      s.data.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="row-idx">${idx + 1}</td>
+          <td><input type="number" step="any" data-idx="${idx}" data-field="v" value="${isFinite(row.v) ? row.v : ""}" /></td>
+          <td><input type="number" step="any" data-idx="${idx}" data-field="i" value="${isFinite(row.i) ? row.i : ""}" /></td>
+          <td><button class="btn btn-danger-ghost" data-del="${idx}" title="Delete row">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateFitResultsUI() {
+      const container = document.getElementById("fitResultsContainer");
+      container.innerHTML = "";
+      let shown = 0;
+
+      state.series.forEach((s, idx) => {
+        if (!s.enabled) return;
+        const fit = state.fits[idx];
+        if (!fit) return;
+        shown++;
+
+        const div = document.createElement("div");
+        div.className = "fit-result-item";
+
+        if (fit.error) {
+          div.innerHTML = `
+            <div class="fit-result-header">
+              <strong style="font-size:0.84rem; display:flex; align-items:center; gap:6px;">
+                <span class="color-dot" style="background:${s.color}"></span>${s.name}
+              </strong>
+              <span class="badge badge-warn">Fit Warning</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--warning);">${fit.error}</p>
+          `;
+        } else {
+          const extraMetric = fit.model === "linear"
+            ? `<span>Resistance R = 1/m: <strong>${formatResistanceFromSlope(fit.params.m, state.vUnit, state.iUnit)}</strong></span>`
+            : "";
+          const r2Display = fit.model === "spline" ? "Interpolated" : fit.r2.toFixed(6);
+          div.innerHTML = `
+            <div class="fit-result-header">
+              <strong style="font-size:0.84rem; display:flex; align-items:center; gap:6px;">
+                <span class="color-dot" style="background:${s.color}"></span>${s.name}
+              </strong>
+              <button class="btn btn-sm" data-copy-eq="${idx}">Copy Equation</button>
+            </div>
+            <div class="fit-eq">${fit.eq}</div>
+            <div class="fit-metrics">
+              <span>R²: <strong>${r2Display}</strong></span>
+              <span>RMSE: <strong>${fmtNum(fit.rmse, 4)} ${state.iUnit}</strong></span>
+              ${extraMetric}
+            </div>
+          `;
+        }
+        container.appendChild(div);
+      });
+
+      if (shown === 0) {
+        container.innerHTML = `<p class="helper-note">Select a curve fit model on the left to compute the equation and R² value.</p>`;
+      }
+    }
+
+    function getTrackedRange(seriesIdx) {
+      const s = state.series[seriesIdx];
+      const vs = s.data.filter(p => isFinite(p.v)).map(p => p.v);
+      if (vs.length < 2) return null;
+      return { minV: Math.min(...vs), maxV: Math.max(...vs) };
+    }
+
+    function updateTrackerAvailability() {
+      const sel = document.getElementById("trackSeriesSelect");
+      const validIndices = [];
+      state.series.forEach((s, idx) => {
+        if (s.enabled && state.fits[idx] && state.fits[idx].eval && getTrackedRange(idx)) {
+          validIndices.push(idx);
+        }
+      });
+
+      sel.innerHTML = "";
+      if (validIndices.length === 0) {
+        sel.innerHTML = `<option value="">No active fit</option>`;
+        sel.disabled = true;
+        document.getElementById("trackerSlider").disabled = true;
+        document.getElementById("stepLeftBtn").disabled = true;
+        document.getElementById("stepRightBtn").disabled = true;
+        document.getElementById("pinPointBtn").disabled = true;
+        state.tracker.v = null;
+        return;
+      }
+
+      sel.disabled = false;
+      validIndices.forEach(idx => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = state.series[idx].name;
+        sel.appendChild(opt);
+      });
+
+      if (!validIndices.includes(state.tracker.seriesIdx)) {
+        state.tracker.seriesIdx = validIndices[0];
+      }
+      sel.value = state.tracker.seriesIdx;
+
+      const range = getTrackedRange(state.tracker.seriesIdx);
+      if (state.tracker.v === null || state.tracker.v < range.minV || state.tracker.v > range.maxV) {
+        state.tracker.v = (range.minV + range.maxV) / 2;
+      }
+
+      const slider = document.getElementById("trackerSlider");
+      slider.disabled = false;
+      document.getElementById("stepLeftBtn").disabled = false;
+      document.getElementById("stepRightBtn").disabled = false;
+      document.getElementById("pinPointBtn").disabled = false;
+      const frac = (state.tracker.v - range.minV) / (range.maxV - range.minV);
+      slider.value = Math.round(frac * 1000);
+    }
+
+    function updateTrackerHUD() {
+      const hudV = document.getElementById("hudV");
+      const hudI = document.getElementById("hudI");
+      const hudP = document.getElementById("hudP");
+      const hudPAbs = document.getElementById("hudPAbs");
+
+      const idx = state.tracker.seriesIdx;
+      const fit = state.fits[idx];
+      if (state.tracker.v === null || !fit || !fit.eval) {
+        hudV.textContent = "—"; hudI.textContent = "—";
+        hudP.textContent = "—"; hudPAbs.textContent = "—";
+        return;
+      }
+
+      const v = state.tracker.v;
+      const i = fit.eval(v);
+      const p = v * i;
+      const pUnit = getPowerUnit(state.vUnit, state.iUnit);
+
+      hudV.textContent = `${fmtNum(v, 4)} ${state.vUnit}`;
+      hudI.textContent = `${fmtNum(i, 4)} ${state.iUnit}`;
+      hudP.textContent = `${fmtNum(p, 4)} ${pUnit}`;
+      hudPAbs.textContent = `${fmtNum(Math.abs(p), 4)} ${pUnit}`;
+    }
+
+    /*************************************************************************
+     * 6. SAMPLE LOADER & PASTE PARSER
+     *************************************************************************/
+    function loadSample(key) {
+      const smp = SAMPLES[key];
+      if (!smp) return;
+      state.vUnit = smp.vUnit;
+      state.iUnit = smp.iUnit;
+      state.chartTitle = smp.title;
+      state.customXLabel = false;
+      state.customYLabel = false;
+      state.xLabel = `Voltage (${state.vUnit})`;
+      state.yLabel = `Current (${state.iUnit})`;
+      state.pins = [];
+
+      state.series[0] = { ...smp.s1, data: smp.s1.data.map(p => ({ ...p })) };
+      state.series[1] = { ...smp.s2, data: smp.s2.data.map(p => ({ ...p })) };
+      state.activeTab = 0;
+
+      document.getElementById("vUnitSelect").value = state.vUnit;
+      document.getElementById("iUnitSelect").value = state.iUnit;
+      document.getElementById("chartTitleInput").value = state.chartTitle;
+      document.getElementById("xLabelInput").value = state.xLabel;
+      document.getElementById("yLabelInput").value = state.yLabel;
+
+      document.querySelectorAll(".series-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tabBtn0").classList.add("active");
+
+      renderActiveSeriesControls();
+      updateAll();
+    }
+
+    function parsePastedData(text) {
+      const lines = text.split(/\r?\n/);
+      const parsed = [];
+      for (let raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        let parts;
+        if (line.includes("\t")) {
+          parts = line.split("\t").map(s => s.trim().replace(",", "."));
+        } else if (line.includes(";")) {
+          parts = line.split(";").map(s => s.trim().replace(",", "."));
+        } else if (line.includes(",")) {
+          parts = line.split(",").map(s => s.trim());
+        } else {
+          parts = line.split(/\s+/);
+        }
+        if (parts.length < 2) continue;
+        const v = parseFloat(parts[0]);
+        const i = parseFloat(parts[1]);
+        if (isFinite(v) && isFinite(i)) {
+          parsed.push({ v, i });
+        }
+      }
+      return parsed;
+    }
+
+    /*************************************************************************
+     * 7. EVENT LISTENERS
+     *************************************************************************/
+    // Sample selector
+    document.getElementById("sampleSelect").addEventListener("change", (e) => {
+      loadSample(e.target.value);
+      showToast("Loaded sample dataset");
+    });
+
+    // Series tabs
+    document.querySelectorAll(".series-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeTab = Number(btn.dataset.tab);
+        document.querySelectorAll(".series-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderActiveSeriesControls();
+      });
+    });
+
+    document.getElementById("series2Enable").addEventListener("change", (e) => {
+      state.series[1].enabled = e.target.checked;
+      updateAll();
+    });
+
+    document.getElementById("seriesNameInput").addEventListener("input", (e) => {
+      state.series[state.activeTab].name = e.target.value;
+      updateAll();
+    });
+
+    document.getElementById("seriesColorInput").addEventListener("input", (e) => {
+      state.series[state.activeTab].color = e.target.value;
+      updateAll();
+    });
+
+    document.getElementById("fitModelSelect").addEventListener("change", (e) => {
+      state.series[state.activeTab].model = e.target.value;
+      updateAll();
+    });
+
+    // Data table edits
+    document.getElementById("dataTableBody").addEventListener("input", (e) => {
+      const inp = e.target;
+      if (inp.tagName !== "INPUT") return;
+      const idx = Number(inp.dataset.idx);
+      const field = inp.dataset.field;
+      const val = parseFloat(inp.value);
+      state.series[state.activeTab].data[idx][field] = isFinite(val) ? val : NaN;
+      updateAll();
+    });
+
+    document.getElementById("dataTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-del]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.del);
+      state.series[state.activeTab].data.splice(idx, 1);
+      renderDataTable();
+      updateAll();
+    });
+
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      const data = state.series[state.activeTab].data;
+      const lastV = data.length && isFinite(data[data.length - 1].v) ? data[data.length - 1].v + 0.5 : 0;
+      data.push({ v: Number(lastV.toFixed(3)), i: 0 });
+      renderDataTable();
+      updateAll();
+    });
+
+    document.getElementById("sortRowsBtn").addEventListener("click", () => {
+      state.series[state.activeTab].data.sort((a, b) => (a.v || 0) - (b.v || 0));
+      renderDataTable();
+      updateAll();
+      showToast("Sorted data by Voltage (V)");
+    });
+
+    document.getElementById("clearRowsBtn").addEventListener("click", () => {
+      state.series[state.activeTab].data = [];
+      state.pins = state.pins.filter(p => p.seriesIdx !== state.activeTab);
+      renderDataTable();
+      updateAll();
+    });
+
+    // Paste Modal
+    const pasteModal = document.getElementById("pasteModal");
+    document.getElementById("openPasteBtn").addEventListener("click", () => {
+      document.getElementById("pasteTextarea").value = "";
+      pasteModal.classList.add("open");
+      setTimeout(() => document.getElementById("pasteTextarea").focus(), 50);
+    });
+    const closePaste = () => pasteModal.classList.remove("open");
+    document.getElementById("closePasteBtn").addEventListener("click", closePaste);
+    document.getElementById("cancelPasteBtn").addEventListener("click", closePaste);
+    document.getElementById("applyPasteBtn").addEventListener("click", () => {
+      const parsed = parsePastedData(document.getElementById("pasteTextarea").value);
+      if (parsed.length === 0) {
+        showToast("No valid V, I numeric pairs found.");
+        return;
+      }
+      state.series[state.activeTab].data = parsed;
+      if (state.activeTab === 1) {
+        state.series[1].enabled = true;
+        document.getElementById("series2Enable").checked = true;
+      }
+      closePaste();
+      renderDataTable();
+      updateAll();
+      showToast(`Imported ${parsed.length} data points`);
+    });
+
+    // Units & Plot Settings
+    document.getElementById("vUnitSelect").addEventListener("change", (e) => {
+      state.vUnit = e.target.value;
+      if (!state.customXLabel) {
+        state.xLabel = `Voltage (${state.vUnit})`;
+        document.getElementById("xLabelInput").value = state.xLabel;
+      }
+      document.getElementById("thVoltage").textContent = `Voltage (${state.vUnit})`;
+      updateAll();
+    });
+
+    document.getElementById("iUnitSelect").addEventListener("change", (e) => {
+      state.iUnit = e.target.value;
+      if (!state.customYLabel) {
+        state.yLabel = `Current (${state.iUnit})`;
+        document.getElementById("yLabelInput").value = state.yLabel;
+      }
+      document.getElementById("thCurrent").textContent = `Current (${state.iUnit})`;
+      updateAll();
+    });
+
+    document.getElementById("chartTitleInput").addEventListener("input", (e) => {
+      state.chartTitle = e.target.value;
+      redrawInteractivePlot();
+    });
+    document.getElementById("xLabelInput").addEventListener("input", (e) => {
+      state.xLabel = e.target.value;
+      state.customXLabel = true;
+      redrawInteractivePlot();
+    });
+    document.getElementById("yLabelInput").addEventListener("input", (e) => {
+      state.yLabel = e.target.value;
+      state.customYLabel = true;
+      redrawInteractivePlot();
+    });
+
+    const optMap = [
+      ["optGrid", "grid"], ["optZeroAxes", "zeroAxes"],
+      ["optShowEq", "showEq"], ["optShowLegend", "showLegend"],
+      ["optPinBox", "pinBox"], ["optExportPins", "exportPins"]
+    ];
+    optMap.forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        state.options[key] = e.target.checked;
+        redrawInteractivePlot();
+      });
+    });
+
+    // Tracker Controls
+    document.getElementById("trackSeriesSelect").addEventListener("change", (e) => {
+      state.tracker.seriesIdx = Number(e.target.value);
+      updateTrackerAvailability();
+      updateTrackerHUD();
+      redrawInteractivePlot();
+    });
+
+    document.getElementById("trackerSlider").addEventListener("input", (e) => {
+      const range = getTrackedRange(state.tracker.seriesIdx);
+      if (!range) return;
+      const frac = Number(e.target.value) / 1000;
+      state.tracker.v = range.minV + frac * (range.maxV - range.minV);
+      updateTrackerHUD();
+      redrawInteractivePlot();
+    });
+
+    function nudgeTracker(deltaSteps) {
+      const slider = document.getElementById("trackerSlider");
+      if (slider.disabled) return;
+      const next = Math.max(0, Math.min(1000, Number(slider.value) + deltaSteps));
+      slider.value = next;
+      slider.dispatchEvent(new Event("input"));
+    }
+
+    document.getElementById("stepLeftBtn").addEventListener("click", () => nudgeTracker(-2));
+    document.getElementById("stepRightBtn").addEventListener("click", () => nudgeTracker(2));
+
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); nudgeTracker(e.shiftKey ? -10 : -2); }
+      if (e.key === "ArrowRight") { e.preventDefault(); nudgeTracker(e.shiftKey ? 10 : 2); }
+    });
+
+    // Canvas Mouse / Touch Tracking
+    const plotCanvas = document.getElementById("plotCanvas");
+    function updateTrackerFromClientX(clientX) {
+      if (!lastPlotGeometry) return;
+      const range = getTrackedRange(state.tracker.seriesIdx);
+      if (!range || !state.fits[state.tracker.seriesIdx]?.eval) return;
+      const rect = plotCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const { pad, pw, bounds } = lastPlotGeometry;
+      if (x < pad.left || x > pad.left + pw) return;
+      const vRaw = bounds.minV + ((x - pad.left) / pw) * (bounds.maxV - bounds.minV);
+      const vClamped = Math.max(range.minV, Math.min(range.maxV, vRaw));
+      state.tracker.v = vClamped;
+      const frac = (vClamped - range.minV) / (range.maxV - range.minV);
+      document.getElementById("trackerSlider").value = Math.round(frac * 1000);
+      updateTrackerHUD();
+      redrawInteractivePlot();
+    }
+
+    plotCanvas.addEventListener("mousedown", (e) => {
+      state.tracker.dragging = true;
+      updateTrackerFromClientX(e.clientX);
+    });
+    window.addEventListener("mouseup", () => { state.tracker.dragging = false; });
+    plotCanvas.addEventListener("mousemove", (e) => {
+      if (state.tracker.dragging || e.buttons === 0) {
+        updateTrackerFromClientX(e.clientX);
+      }
+    });
+    plotCanvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length) updateTrackerFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    plotCanvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length) updateTrackerFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    // Pin Point
+    document.getElementById("pinPointBtn").addEventListener("click", () => {
+      const idx = state.tracker.seriesIdx;
+      const fit = state.fits[idx];
+      if (state.tracker.v === null || !fit || !fit.eval) return;
+      const v = state.tracker.v;
+      const i = fit.eval(v);
+      state.pins.push({ seriesIdx: idx, v, i, color: state.series[idx].color });
+      redrawInteractivePlot();
+      showToast("Pinned point on graph");
+    });
+
+    document.getElementById("clearPinsBtn").addEventListener("click", () => {
+      state.pins = [];
+      redrawInteractivePlot();
+    });
+
+    // Copy Equation button
+    document.getElementById("fitResultsContainer").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-copy-eq]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.copyEq);
+      const fit = state.fits[idx];
+      if (!fit) return;
+      const text = `${fit.eq} (R² = ${fit.r2.toFixed(6)})`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Equation copied to clipboard");
+    });
+
+    // High-Res 3× PNG Export
+    document.getElementById("exportPngBtn").addEventListener("click", () => {
+      const offscreen = document.createElement("canvas");
+      renderPlotToCanvas(offscreen, 960, 600, 3, true);
+      const link = document.createElement("a");
+      const safeName = (state.chartTitle || "iv-curve-plot")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      link.download = `${safeName || "iv-curve-plot"}.png`;
+      link.href = offscreen.toDataURL("image/png");
+      link.click();
+      showToast("Exported high-resolution PNG");
+    });
+
+    // Responsive resize
+    window.addEventListener("resize", () => redrawInteractivePlot());
+
+    // Initialize with Solar Cell sample
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSample("pv_single");
+    });
+  </script>
+</body>
+</html>
